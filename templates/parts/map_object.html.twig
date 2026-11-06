@@ -1,3 +1,4 @@
+{# viewer: the player looking at the map, or null when the render is broadcast to the whole map #}
 <div id="map_object_{{ gameObject.id }}" class="animate__animated animate__zoomIn animate__faster">
-    {{ component("Render:MapRenderTemplate", {gameObject: gameObject}) }}
+    {{ component("Render:MapRenderTemplate", {gameObject: gameObject, viewer: viewer ?? null}) }}
 </div>

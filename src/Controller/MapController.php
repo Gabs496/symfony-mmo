@@ -10,9 +10,9 @@ use App\GameElement\Crafting\Engine\CraftingEngine;
 use App\GameElement\Crafting\Engine\RecipeBook;
 use App\GameElement\Crafting\Exception\IngredientNotAvailableException;
 use App\GameElement\Gathering\Engine\GatheringEngine;
+use App\GameElement\Interaction\Engine\InteractionEngine;
+use App\GameElement\Interaction\InteractionContext;
 use App\GameElement\Item\Exception\ItemQuantityNotAvailableException;
-use App\GameElement\Map\Component\InMapComponent;
-use App\GameElement\Map\Repository\InMapRepository;
 use App\GameElement\Notification\Exception\UserNotificationException;
 use PennyPHP\Core\Entity\GameObject;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,14 +26,38 @@ use Symfony\UX\Turbo\TurboBundle;
 class MapController extends AbstractController
 {
     public function __construct(
-        private readonly InMapRepository $inMapRepository,
         private readonly CraftingEngine  $craftingEngine,
         private readonly GatheringEngine $gatheringEngine,
         private readonly PlayerItemEngine $playerItemEngine,
         private readonly RecipeBook $recipeBook,
+        private readonly InteractionEngine $interactionEngine,
     )
     {
 
+    }
+
+    /** The action can be executed only if it is offered to the player (e.g. same map, required skills...) */
+    private function denyAccessUnlessAvailable(GameObject $object, string $actionId): void
+    {
+        /** @var Player $player */
+        $player = $this->getUser();
+        if (!$this->interactionEngine->isAvailable($object, $player->getGameObject(), InteractionContext::MAP, $actionId)) {
+            throw $this->createAccessDeniedException(sprintf('Action "%s" not available on object "%s"', $actionId, $object->getId()));
+        }
+    }
+
+    /** Interactions of a map object for the logged player (loaded lazily by objects rendered in broadcast streams) */
+    #[Route('/object/{id}/interactions', name: 'app_map_object_interactions')]
+    #[IsGranted('ROLE_USER')]
+    public function objectInteractions(GameObject $object): Response
+    {
+        /** @var Player $player */
+        $player = $this->getUser();
+
+        return $this->render('parts/map_object_interactions.html.twig', [
+            'id' => $object->getId(),
+            'interactions' => $this->interactionEngine->getInteractions($object, $player->getGameObject(), InteractionContext::MAP),
+        ]);
     }
 
     #[Route('/', name: 'app_map')]
@@ -55,7 +79,7 @@ class MapController extends AbstractController
     {
         /** @var Player $player */
         $player = $this->getUser();
-        //TODO: check if player is on the same map as the resource
+        $this->denyAccessUnlessAvailable($resource, 'app_map_resource_gather');
         $this->gatheringEngine->startGathering($player->getGameObject(), $resource);
 
         if ($request->headers->get('Turbo-Frame')) {
@@ -101,11 +125,12 @@ class MapController extends AbstractController
 
     #[Route('/mob-fight/{id}', name: 'app_map_mob_fight')]
     #[IsGranted('ROLE_USER')]
-    public function startMobFight(Request $request, InMapComponent $mob, CombatEngine $combatEngine): Response
+    public function startMobFight(Request $request, GameObject $mob, CombatEngine $combatEngine): Response
     {
+        $this->denyAccessUnlessAvailable($mob, 'app_map_mob_fight');
         /** @var Player $player */
         $player = $this->getUser();
-        $combatEngine->startAttack($player->getGameObject(), $mob->getGameObject());
+        $combatEngine->startAttack($player->getGameObject(), $mob);
 
         if ($request->headers->get('Turbo-Frame')) {
             $request->setRequestFormat(TurboBundle::STREAM_FORMAT);

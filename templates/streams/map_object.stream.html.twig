@@ -14,6 +14,15 @@
             {{ component("Render:MapRenderTemplate", {gameObject: entity}) }}
         </template>
     </turbo-stream>
+    {# The morph above keeps the per-viewer interactions (data-turbo-permanent): when the change may alter them,
+       replace the frame so that each player reloads its own #}
+    {% if reloadInteractions %}
+        <turbo-stream action="replace" target="map_object_{{ id }}_interactions">
+            <template>
+                {{ include('parts/map_object_interactions.html.twig', {id: id, interactions: null}) }}
+            </template>
+        </turbo-stream>
+    {% endif %}
 {% endblock %}
 
 {% block remove %}

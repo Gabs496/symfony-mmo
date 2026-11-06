@@ -1,4 +1,4 @@
-<div {{ attributes }}>
+<div {{ attributes.defaults(live_render_on(this.viewerInteractionsChangedEvent)) }}>
     <div {{ custom_turbo_stream_listen(this.streamTopic) }}></div>
     <div class="card">
         <div class="card-header bg-info">

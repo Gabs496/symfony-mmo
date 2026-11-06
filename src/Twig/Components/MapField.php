@@ -7,6 +7,7 @@ use App\GameElement\Map\Component\InMapComponent;
 use App\GameElement\Map\Component\MapComponent;
 use App\GameElement\Map\Repository\InMapRepository;
 use App\Repository\Data\PlayerCharacterRepository;
+use App\GameElement\Interaction\Event\ViewerInteractionsChangedEvent;
 use App\Stream\MapObjectStream;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -36,6 +37,12 @@ final class MapField
     public function getMapId(): string
     {
         return $this->getPlayer()->getMap();
+    }
+
+    /** Re-render (with the viewer's new interactions) when what the player can do changes */
+    public function getViewerInteractionsChangedEvent(): ViewerInteractionsChangedEvent
+    {
+        return new ViewerInteractionsChangedEvent();
     }
 
     public function getStreamTopic(): string

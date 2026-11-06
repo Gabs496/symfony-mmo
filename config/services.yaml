@@ -41,5 +41,7 @@ services:
             tags: [ 'activity.engine_extension' ]
         App\GameElement\Crafting\AbstractItemRecipe:
             tags: [ 'crafting.item_recipe' ]
+        App\GameElement\Interaction\InteractionProviderInterface:
+            tags: [ 'interaction.provider' ]
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

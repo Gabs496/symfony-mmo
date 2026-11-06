@@ -9,6 +9,7 @@ use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsEntityListener;
 use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Doctrine\ORM\Events;
+use PennyPHP\Core\Entity\GameComponent;
 use PennyPHP\Core\Event\GameObjectUpdateEvent;
 use PennyPHP\Core\GameObjectInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -21,16 +22,20 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
  * - InMapComponent persisted / moved into a field   -> append
  * - InMapComponent removed / moved out of a field   -> remove
  * - any other component change of an object in a field -> update
+ * - a component added to / removed from an object in a field -> update + each player reloads its interactions
+ *   (interactions depend on which components the object has; a plain value change, like health, does not reload them)
  */
 #[AsEntityListener(event: Events::postPersist, method: 'onInMapPersist', entity: InMapComponent::class)]
 #[AsEntityListener(event: Events::preUpdate, method: 'onInMapUpdate', entity: InMapComponent::class)]
 #[AsEntityListener(event: Events::postRemove, method: 'onInMapRemove', entity: InMapComponent::class)]
+#[AsEntityListener(event: Events::postPersist, method: 'onComponentAddedOrRemoved', entity: GameComponent::class)]
+#[AsEntityListener(event: Events::postRemove, method: 'onComponentAddedOrRemoved', entity: GameComponent::class)]
 #[AsDoctrineListener(event: Events::postFlush)]
 class GameObjectListener
 {
     private const string FIELD_PLACE = 'field';
 
-    /** @var array<string, array{mapId: string, gameObject: GameObjectInterface, action: string}> */
+    /** @var array<string, array{mapId: string, gameObject: GameObjectInterface, action: string, reloadInteractions: bool}> */
     private array $pending = [];
 
     public function __construct(
@@ -70,6 +75,14 @@ class GameObjectListener
         }
     }
 
+    public function onComponentAddedOrRemoved(GameComponent $component): void
+    {
+        $inMap = $component->getGameObject()->getComponent(InMapComponent::class);
+        if ($inMap instanceof InMapComponent && $inMap->getPlace() === self::FIELD_PLACE) {
+            $this->queue($inMap->getMapId(), $component->getGameObject(), MapObjectStream::UPDATE, true);
+        }
+    }
+
     #[AsEventListener(GameObjectUpdateEvent::class)]
     public function onGameObjectUpdate(GameObjectUpdateEvent $event): void
     {
@@ -85,20 +98,24 @@ class GameObjectListener
         $this->pending = [];
 
         foreach ($pending as $item) {
-            $this->streamer->send(new MapObjectStream($item['mapId'], $item['gameObject'], $item['action']));
+            $this->streamer->send(new MapObjectStream($item['mapId'], $item['gameObject'], $item['action'], $item['reloadInteractions']));
         }
     }
 
-    private function queue(string $mapId, GameObjectInterface $gameObject, string $action): void
+    private function queue(string $mapId, GameObjectInterface $gameObject, string $action, bool $reloadInteractions = false): void
     {
         $key = $mapId . '|' . $gameObject->getId();
 
         // "update" never overrides an append/remove already queued in the same flush:
-        // an append already renders the latest state, and an object being removed must not be re-rendered.
+        // an append already renders the latest state (interactions included), and an object being removed must not
+        // be re-rendered. Two updates are merged, keeping the reload of the interactions if any of them asked for it.
         if ($action === MapObjectStream::UPDATE && isset($this->pending[$key])) {
+            if ($this->pending[$key]['action'] === MapObjectStream::UPDATE) {
+                $this->pending[$key]['reloadInteractions'] = $this->pending[$key]['reloadInteractions'] || $reloadInteractions;
+            }
             return;
         }
 
-        $this->pending[$key] = ['mapId' => $mapId, 'gameObject' => $gameObject, 'action' => $action];
+        $this->pending[$key] = ['mapId' => $mapId, 'gameObject' => $gameObject, 'action' => $action, 'reloadInteractions' => $reloadInteractions];
     }
 }

@@ -1,0 +1,15 @@
+    {#
+    Interactions of a map object for the current viewer.
+    - interactions given (viewer known): rendered inline;
+    - interactions null (render broadcast to the whole map): each player loads its own lazily (app_map_object_interactions).
+    data-turbo-permanent: the morph of the broadcast "update" streams must not touch the per-viewer content.
+    target="_top": actions navigate the whole page, as before.
+#}
+{% if interactions is null %}
+    <turbo-frame id="map_object_{{ id }}_interactions" target="_top" data-turbo-permanent loading="lazy"
+                 src="{{ path('app_map_object_interactions', {id: id}) }}"></turbo-frame>
+{% else %}
+    <turbo-frame id="map_object_{{ id }}_interactions" target="_top" data-turbo-permanent>
+        {{ component('Interaction', {interactions: interactions, asDropdown: false}) }}
+    </turbo-frame>
+{% endif %}

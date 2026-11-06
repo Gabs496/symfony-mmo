@@ -18,6 +18,8 @@ readonly class MapObjectStream implements BroadcastStreamInterface, PublicStream
         private string              $mapId,
         private GameObjectInterface $gameObject,
         private string              $action,
+        /** "update" only: the change may alter the interactions, each player must reload them */
+        private bool                $reloadInteractions = false,
     )
     {
     }
@@ -42,6 +44,7 @@ readonly class MapObjectStream implements BroadcastStreamInterface, PublicStream
         return [
             'entity' => $this->gameObject,
             'id' => $this->gameObject->getId(),
+            'reloadInteractions' => $this->reloadInteractions,
         ];
     }
 

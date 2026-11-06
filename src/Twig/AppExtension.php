@@ -43,7 +43,13 @@ class AppExtension extends AbstractExtension
         $stimulusExtension = new StimulusTwigExtension($this->stimulusHelper);
         return $stimulusExtension->renderStimulusController(
             'custom_turbo_stream',
-            ['hub' => $this->hub->getPublicUrl(), 'topic' => $topic]
+            [
+                'hub' => $this->hub->getPublicUrl(),
+                'topic' => $topic,
+                // subscribe-only JWT for this topic (sent as Authorization header by the EventSource polyfill).
+                // Never grant publish here: the token is visible in the page.
+                'token' => $this->hub->getFactory()->create([$topic], []),
+            ]
         );
     }
 

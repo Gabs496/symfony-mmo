@@ -2,24 +2,29 @@
 
 namespace App\Twig\Components\Render;
 
-use App\GameElement\Equipment\Component\EquipmentComponent;
-use App\GameElement\Equipment\Interaction\UnequipInteraction;
-use App\GameElement\Healing\Component\HealingComponent;
-use App\GameElement\Interaction\Action;
-use App\GameElement\Interaction\InteractableTemplateInterface;
+use App\GameElement\Interaction\AbstractInteraction;
+use App\GameElement\Interaction\Engine\InteractionEngine;
+use App\GameElement\Interaction\InteractionContext;
 use App\GameElement\Item\Component\ItemInBagSlotComponent;
-use App\GameElement\Item\Interaction\DropInteraction;
-use App\GameElement\Item\Interaction\EatInteraction;
 use App\GameElement\Render\Component\RenderComponent;
+use PennyPHP\Core\Engine\GameObjectEngine;
 use PennyPHP\Core\Entity\GameObject;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
+/** Render of an item in a bag. The only viewer of a bag is its owner, so interactions are computed for it. */
 #[AsTwigComponent(name: "Render:ItemBagSlotRenderTemplate", template: 'components/Render/ItemBagSlotRenderTemplate.html.twig')]
-final class ItemBagSlotRenderTemplate implements InteractableTemplateInterface
+final class ItemBagSlotRenderTemplate
 {
     public GameObject $item;
     public RenderComponent $render;
     public ItemInBagSlotComponent $slotComponent;
+
+    public function __construct(
+        private readonly InteractionEngine $interactionEngine,
+        private readonly GameObjectEngine  $gameObjectEngine,
+    )
+    {
+    }
 
     public function mount(GameObject $item): void
     {
@@ -28,16 +33,10 @@ final class ItemBagSlotRenderTemplate implements InteractableTemplateInterface
         $this->slotComponent = $item->getComponent(ItemInBagSlotComponent::class);
     }
 
-    public function getInteractions(): iterable
+    /** @return AbstractInteraction[] */
+    public function getInteractions(): array
     {
-        if ($this->item->hasComponent(HealingComponent::class)) {
-            yield new EatInteraction(new Action('app_item_eat', ['id' => $this->item->getId()]));
-        }
-
-        if ($this->item->hasComponent(EquipmentComponent::class)) {
-            yield new UnequipInteraction(new Action('app_item_equip', ['id' => $this->item->getId()]));
-        }
-
-        yield new DropInteraction(new Action('app_item_drop', ['id' => $this->item->getId()]));
+        $owner = $this->gameObjectEngine->get($this->slotComponent->getBagId());
+        return $this->interactionEngine->getInteractions($this->item, $owner, InteractionContext::ITEM_BAG);
     }
 }

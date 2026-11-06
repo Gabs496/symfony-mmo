@@ -1,8 +1,8 @@
-<div {{ attributes }}>
+<div {{ attributes.defaults(live_render_on(this.viewerInteractionsChangedEvent)) }}>
     <div {{ custom_turbo_stream_listen(this.streamTopic) }}></div>
     <div id="map_field_objects">
         {% for inMapComponent in this.inMapComponents %}
-            {{ include('parts/map_object.html.twig', {gameObject: inMapComponent.gameObject}) }}
+            {{ include('parts/map_object.html.twig', {gameObject: inMapComponent.gameObject, viewer: this.player.gameObject}) }}
         {% endfor %}
     </div>
 </div>

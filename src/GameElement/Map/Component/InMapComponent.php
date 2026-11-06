@@ -46,4 +46,10 @@ class InMapComponent extends GameComponent
     {
         $this->place = $place;
     }
+
+    /** Whether the two objects are in the same map and place (i.e. they can interact) */
+    public function isSamePlaceAs(?InMapComponent $other): bool
+    {
+        return $other !== null && $other->getMapId() === $this->mapId && $other->getPlace() === $this->place;
+    }
 }

@@ -12,5 +12,13 @@ import './styles/app.css';
 import $ from 'jquery';
 import * as polyfill from 'event-source-polyfill';
 
+import { StreamActions } from '@hotwired/turbo';
+
+// <turbo-stream action="dispatch_event" event="server.xxx">: emits the DOM event "server.xxx" on document, so a
+// private Turbo Stream can trigger the same listeners as the server-to-client events (e.g. live_render_on()).
+StreamActions.dispatch_event = function () {
+    document.dispatchEvent(new CustomEvent(this.getAttribute('event')));
+};
+
 window.$ = $;
 window.EventSource = polyfill.default.EventSourcePolyfill;

@@ -6,6 +6,7 @@ use App\GameElement\Item\Component\ItemBagComponent;
 use App\GameElement\Item\Component\ItemInBagSlotComponent;
 use App\GameElement\Item\ItemBagEngine;
 use App\GameElement\Item\Repository\ItemInBagSlotRepository;
+use App\GameElement\Interaction\Event\ViewerInteractionsChangedEvent;
 use App\Stream\ItemBagStream;
 use PennyPHP\Core\Engine\GameObjectEngine;
 use PennyPHP\Core\Entity\GameObject;
@@ -45,6 +46,12 @@ final class ItemBag
     public function getBagId(): string
     {
         return $this->getBag()->getGameObject()->getId();
+    }
+
+    /** Re-render (with the viewer's new interactions) when what the player can do changes */
+    public function getViewerInteractionsChangedEvent(): ViewerInteractionsChangedEvent
+    {
+        return new ViewerInteractionsChangedEvent();
     }
 
     public function getStreamTopic(): string

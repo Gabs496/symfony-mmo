@@ -33,7 +33,7 @@
             {% endblock %}
         </div>
         <div class="col-lg-3 ms-auto">
-            {{ component('Interaction', {interactions: this.interactions, asDropdown: false}) }}
+            {{ include('parts/map_object_interactions.html.twig', {id: this.gameObject.id, interactions: this.interactions}) }}
         </div>
     </div>
 </div>
