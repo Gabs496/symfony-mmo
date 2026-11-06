@@ -3,15 +3,19 @@ import { connectStreamSource, disconnectStreamSource } from "@hotwired/turbo";
 
 export default class extends Controller {
     static values = {
+        token: String,
         hub: String,
         topic: String
     };
 
     connect() {
-        // withCredentials sends the "mercureAuthorization" cookie (see App\Security\MercureSubscriptionListener),
-        // required to receive private updates. EventSource cannot send an Authorization header.
+        // window.EventSource is event-source-polyfill (see assets/app.js), which supports custom headers:
+        // the subscriber JWT authorizes the private topics.
         this.eventSource = new EventSource(this.hubValue + '?topic=' + encodeURIComponent(this.topicValue), {
-            withCredentials: true,
+            withCredentials: false,
+            headers: {
+                'Authorization': 'Bearer ' + this.tokenValue,
+            }
         });
         connectStreamSource(this.eventSource);
     }
