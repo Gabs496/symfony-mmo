@@ -7,7 +7,7 @@ use App\Entity\Data\Player;
 use App\GameElement\Equipment\Component\EquipmentComponent;
 use App\GameElement\Equipment\EquipmentEngine;
 use App\GameElement\Interaction\Engine\InteractionEngine;
-use App\GameElement\Interaction\InteractionContext;
+use App\GameElement\Item\Interaction\ItemBagInteractionContext;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use PennyPHP\Core\Entity\GameObject;
@@ -34,7 +34,7 @@ class ItemBagController extends AbstractController
     {
         /** @var Player $player */
         $player = $this->getUser();
-        if (!$this->interactionEngine->isAvailable($item, $player->getGameObject(), InteractionContext::ITEM_BAG, $actionId)) {
+        if (!$this->interactionEngine->isAvailable($item, $player->getGameObject(), new ItemBagInteractionContext(), $actionId)) {
             throw $this->createAccessDeniedException(sprintf('Action "%s" not available on item "%s"', $actionId, $item->getId()));
         }
     }

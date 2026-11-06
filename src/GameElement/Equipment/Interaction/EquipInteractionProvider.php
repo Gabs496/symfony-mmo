@@ -4,16 +4,17 @@ namespace App\GameElement\Equipment\Interaction;
 
 use App\GameElement\Equipment\Component\EquipmentComponent;
 use App\GameElement\Interaction\Action;
-use App\GameElement\Interaction\InteractionContext;
+use App\GameElement\Interaction\InteractionContextInterface;
 use App\GameElement\Interaction\InteractionProviderInterface;
 use App\GameElement\Item\Component\ItemInBagSlotComponent;
+use App\GameElement\Item\Interaction\ItemBagInteractionContext;
 use PennyPHP\Core\GameObjectInterface;
 
 readonly class EquipInteractionProvider implements InteractionProviderInterface
 {
-    public function getInteractions(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContext $context): iterable
+    public function getInteractions(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContextInterface $context): iterable
     {
-        if ($context !== InteractionContext::ITEM_BAG
+        if (!$context instanceof ItemBagInteractionContext
             || !$object->hasComponent(EquipmentComponent::class)
             || $object->getComponent(ItemInBagSlotComponent::class)?->getBagId() !== $viewer->getId()
         ) {

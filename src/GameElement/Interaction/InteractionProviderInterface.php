@@ -13,5 +13,5 @@ use PennyPHP\Core\GameObjectInterface;
 interface InteractionProviderInterface
 {
     /** @return iterable<AbstractInteraction> */
-    public function getInteractions(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContext $context): iterable;
+    public function getInteractions(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContextInterface $context): iterable;
 }

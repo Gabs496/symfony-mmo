@@ -4,16 +4,17 @@ namespace App\GameElement\Gathering\Interaction;
 
 use App\GameElement\Gathering\Component\ResourceComponent;
 use App\GameElement\Interaction\Action;
-use App\GameElement\Interaction\InteractionContext;
+use App\GameElement\Interaction\InteractionContextInterface;
 use App\GameElement\Interaction\InteractionProviderInterface;
 use App\GameElement\Map\Component\InMapComponent;
+use App\GameElement\Map\Interaction\MapFieldInteractionContext;
 use PennyPHP\Core\GameObjectInterface;
 
 readonly class GatherInteractionProvider implements InteractionProviderInterface
 {
-    public function getInteractions(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContext $context): iterable
+    public function getInteractions(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContextInterface $context): iterable
     {
-        if ($context !== InteractionContext::MAP || !$object->hasComponent(ResourceComponent::class)) {
+        if (!$context instanceof MapFieldInteractionContext || !$object->hasComponent(ResourceComponent::class)) {
             return;
         }
 

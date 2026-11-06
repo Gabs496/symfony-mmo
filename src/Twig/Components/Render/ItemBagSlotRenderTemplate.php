@@ -4,8 +4,8 @@ namespace App\Twig\Components\Render;
 
 use App\GameElement\Interaction\AbstractInteraction;
 use App\GameElement\Interaction\Engine\InteractionEngine;
-use App\GameElement\Interaction\InteractionContext;
 use App\GameElement\Item\Component\ItemInBagSlotComponent;
+use App\GameElement\Item\Interaction\ItemBagInteractionContext;
 use App\GameElement\Render\Component\RenderComponent;
 use PennyPHP\Core\Engine\GameObjectEngine;
 use PennyPHP\Core\Entity\GameObject;
@@ -37,6 +37,6 @@ final class ItemBagSlotRenderTemplate
     public function getInteractions(): array
     {
         $owner = $this->gameObjectEngine->get($this->slotComponent->getBagId());
-        return $this->interactionEngine->getInteractions($this->item, $owner, InteractionContext::ITEM_BAG);
+        return $this->interactionEngine->getInteractions($this->item, $owner, new ItemBagInteractionContext());
     }
 }

@@ -4,7 +4,7 @@ namespace App\GameElement\Item\Interaction;
 
 use App\GameElement\Healing\Component\HealingComponent;
 use App\GameElement\Interaction\Action;
-use App\GameElement\Interaction\InteractionContext;
+use App\GameElement\Interaction\InteractionContextInterface;
 use App\GameElement\Interaction\InteractionProviderInterface;
 use App\GameElement\Item\Component\ItemInBagSlotComponent;
 use PennyPHP\Core\GameObjectInterface;
@@ -14,9 +14,9 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 #[AsTaggedItem(priority: -100)]
 readonly class ItemInteractionProvider implements InteractionProviderInterface
 {
-    public function getInteractions(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContext $context): iterable
+    public function getInteractions(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContextInterface $context): iterable
     {
-        if ($context !== InteractionContext::ITEM_BAG
+        if (!$context instanceof ItemBagInteractionContext
             || $object->getComponent(ItemInBagSlotComponent::class)?->getBagId() !== $viewer->getId()
         ) {
             return;

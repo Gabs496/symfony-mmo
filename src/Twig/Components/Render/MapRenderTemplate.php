@@ -7,8 +7,8 @@ use App\GameElement\Gathering\Component\ResourceComponent;
 use App\GameElement\Gathering\Component\ResourceStatus;
 use App\GameElement\Interaction\AbstractInteraction;
 use App\GameElement\Interaction\Engine\InteractionEngine;
-use App\GameElement\Interaction\InteractionContext;
 use App\GameElement\Item\Component\ItemComponent;
+use App\GameElement\Map\Interaction\MapFieldInteractionContext;
 use App\GameElement\Render\Component\RenderComponent;
 use PennyPHP\Core\Entity\GameObject;
 use PennyPHP\Core\GameObjectInterface;
@@ -56,6 +56,6 @@ class MapRenderTemplate
     /** @return AbstractInteraction[]|null null when the viewer is unknown */
     public function getInteractions(): ?array
     {
-        return $this->viewer ? $this->interactionEngine->getInteractions($this->gameObject, $this->viewer, InteractionContext::MAP) : null;
+        return $this->viewer ? $this->interactionEngine->getInteractions($this->gameObject, $this->viewer, new MapFieldInteractionContext()) : null;
     }
 }

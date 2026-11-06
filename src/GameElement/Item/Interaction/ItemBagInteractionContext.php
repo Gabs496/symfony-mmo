@@ -1,0 +1,10 @@
+<?php
+
+namespace App\GameElement\Item\Interaction;
+
+use App\GameElement\Interaction\InteractionContextInterface;
+
+/** The object is shown as an item in a bag */
+final readonly class ItemBagInteractionContext implements InteractionContextInterface
+{
+}

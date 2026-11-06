@@ -3,7 +3,7 @@
 namespace App\GameElement\Interaction\Engine;
 
 use App\GameElement\Interaction\AbstractInteraction;
-use App\GameElement\Interaction\InteractionContext;
+use App\GameElement\Interaction\InteractionContextInterface;
 use App\GameElement\Interaction\InteractionProviderInterface;
 use PennyPHP\Core\GameObjectInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -19,7 +19,7 @@ readonly class InteractionEngine
     }
 
     /** @return AbstractInteraction[] */
-    public function getInteractions(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContext $context): array
+    public function getInteractions(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContextInterface $context): array
     {
         $interactions = [];
         foreach ($this->providers as $provider) {
@@ -35,7 +35,7 @@ readonly class InteractionEngine
      * Whether $viewer is allowed to execute the action $actionId (route name) on $object:
      * an action can be executed only if a provider offers it, so what is shown and what is allowed never diverge.
      */
-    public function isAvailable(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContext $context, string $actionId): bool
+    public function isAvailable(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContextInterface $context, string $actionId): bool
     {
         foreach ($this->getInteractions($object, $viewer, $context) as $interaction) {
             if ($interaction->getAction()->getId() === $actionId) {

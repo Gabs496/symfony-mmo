@@ -11,8 +11,8 @@ use App\GameElement\Crafting\Engine\RecipeBook;
 use App\GameElement\Crafting\Exception\IngredientNotAvailableException;
 use App\GameElement\Gathering\Engine\GatheringEngine;
 use App\GameElement\Interaction\Engine\InteractionEngine;
-use App\GameElement\Interaction\InteractionContext;
 use App\GameElement\Item\Exception\ItemQuantityNotAvailableException;
+use App\GameElement\Map\Interaction\MapFieldInteractionContext;
 use App\GameElement\Notification\Exception\UserNotificationException;
 use PennyPHP\Core\Entity\GameObject;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -41,7 +41,7 @@ class MapController extends AbstractController
     {
         /** @var Player $player */
         $player = $this->getUser();
-        if (!$this->interactionEngine->isAvailable($object, $player->getGameObject(), InteractionContext::MAP, $actionId)) {
+        if (!$this->interactionEngine->isAvailable($object, $player->getGameObject(), new MapFieldInteractionContext(), $actionId)) {
             throw $this->createAccessDeniedException(sprintf('Action "%s" not available on object "%s"', $actionId, $object->getId()));
         }
     }
@@ -56,7 +56,7 @@ class MapController extends AbstractController
 
         return $this->render('parts/map_object_interactions.html.twig', [
             'id' => $object->getId(),
-            'interactions' => $this->interactionEngine->getInteractions($object, $player->getGameObject(), InteractionContext::MAP),
+            'interactions' => $this->interactionEngine->getInteractions($object, $player->getGameObject(), new MapFieldInteractionContext()),
         ]);
     }
 
