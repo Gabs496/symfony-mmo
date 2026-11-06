@@ -3,12 +3,18 @@
 namespace App\GameElement\Combat\Interaction;
 
 use App\GameElement\Interaction\AbstractInteraction;
-use App\GameElement\Interaction\Action;
 
 class FightInteraction extends AbstractInteraction
 {
-    public function __construct(Action $action)
+    public const string ID = 'combat.fight';
+
+    public function __construct()
     {
-        parent::__construct('Fight!', $action);
+        parent::__construct('Fight!');
+    }
+
+    public function getId(): string
+    {
+        return self::ID;
     }
 }

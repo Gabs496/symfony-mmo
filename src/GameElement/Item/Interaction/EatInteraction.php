@@ -3,12 +3,18 @@
 namespace App\GameElement\Item\Interaction;
 
 use App\GameElement\Interaction\AbstractInteraction;
-use App\GameElement\Interaction\Action;
 
 class EatInteraction extends AbstractInteraction
 {
-    public function __construct(Action $action)
+    public const string ID = 'item.eat';
+
+    public function __construct()
     {
-        parent::__construct('Eat', $action);
+        parent::__construct('Eat');
+    }
+
+    public function getId(): string
+    {
+        return self::ID;
     }
 }

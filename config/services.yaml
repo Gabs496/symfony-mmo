@@ -43,5 +43,7 @@ services:
             tags: [ 'crafting.item_recipe' ]
         App\GameElement\Interaction\InteractionProviderInterface:
             tags: [ 'interaction.provider' ]
+        App\GameElement\Interaction\InteractionContextInterface:
+            tags: [ 'interaction.context' ]
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

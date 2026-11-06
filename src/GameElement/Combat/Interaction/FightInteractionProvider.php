@@ -3,7 +3,6 @@
 namespace App\GameElement\Combat\Interaction;
 
 use App\GameElement\Combat\Component\CombatComponent;
-use App\GameElement\Interaction\Action;
 use App\GameElement\Interaction\InteractionContextInterface;
 use App\GameElement\Interaction\InteractionProviderInterface;
 use App\GameElement\Map\Component\InMapComponent;
@@ -26,6 +25,6 @@ readonly class FightInteractionProvider implements InteractionProviderInterface
             return;
         }
 
-        yield new FightInteraction(new Action('app_map_mob_fight', ['id' => $object->getId()]));
+        yield new FightInteraction();
     }
 }

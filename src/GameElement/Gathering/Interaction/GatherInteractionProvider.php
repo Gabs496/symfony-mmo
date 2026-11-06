@@ -3,7 +3,6 @@
 namespace App\GameElement\Gathering\Interaction;
 
 use App\GameElement\Gathering\Component\ResourceComponent;
-use App\GameElement\Interaction\Action;
 use App\GameElement\Interaction\InteractionContextInterface;
 use App\GameElement\Interaction\InteractionProviderInterface;
 use App\GameElement\Map\Component\InMapComponent;
@@ -22,6 +21,6 @@ readonly class GatherInteractionProvider implements InteractionProviderInterface
             return;
         }
 
-        yield new GatherInteraction(new Action('app_map_resource_gather', ['id' => $object->getId()]));
+        yield new GatherInteraction();
     }
 }

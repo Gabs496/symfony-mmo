@@ -1,13 +1,16 @@
-{% if this.asDropdown %}
-    <div{{ attributes.defaults({class: "dropdown-menu border"}) }}>
-        {% for interaction in this.interactions %}
-            <a class="dropdown-item" href="{{ path(interaction.action.id, interaction.action.parameters) }}">{{ interaction.label|trans }}</a>
-        {% endfor %}
-    </div>
-{% else %}
-    <div {{ attributes }}>
-        {% for interaction in this.interactions %}
-            <a href="{{ path(interaction.action.id, interaction.action.parameters) }}" class="btn btn-primary">{{ interaction.label|trans|upper }}</a>
-        {% endfor %}
-    </div>
-{% endif %}
+{# Each interaction is a POST to the single interaction route (App\Controller\InteractionController) #}
+<div {{ attributes.defaults({class: this.asDropdown ? 'dropdown-menu border' : ''}) }}>
+    {% for interaction in this.interactions %}
+        <form method="post" action="{{ path('app_interaction') }}" class="{{ this.asDropdown ? '' : 'd-inline' }}">
+            <input type="hidden" name="interaction" value="{{ interaction.id }}">
+            <input type="hidden" name="object" value="{{ interaction.objectId }}">
+            <input type="hidden" name="context" value="{{ interaction.contextName }}">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('interaction') }}">
+            {% if this.asDropdown %}
+                <button type="submit" class="dropdown-item">{{ interaction.label|trans }}</button>
+            {% else %}
+                <button type="submit" class="btn btn-primary">{{ interaction.label|trans|upper }}</button>
+            {% endif %}
+        </form>
+    {% endfor %}
+</div>

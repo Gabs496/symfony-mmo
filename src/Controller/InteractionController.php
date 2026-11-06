@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\Data\Player;
+use App\GameElement\Interaction\Engine\InteractionEngine;
+use App\GameElement\Interaction\Exception\InteractionContextNotFoundException;
+use PennyPHP\Core\Engine\GameObjectEngine;
+use PennyPHP\Core\Exception\GameObjectNotFound;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Messenger\Exception\HandlerFailedException;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\UX\Turbo\TurboBundle;
+
+/**
+ * Single entry point to execute any interaction (see templates/components/Interaction.html.twig).
+ *
+ * The interaction is never built from the request: the providers are asked again which interactions the player
+ * has on that object in that context, and the matching instance is dispatched as a message. So an interaction
+ * can be executed only if it is offered, and its data come from the server.
+ */
+class InteractionController extends AbstractController
+{
+    public function __construct(
+        private readonly InteractionEngine   $interactionEngine,
+        private readonly GameObjectEngine    $gameObjectEngine,
+        private readonly MessageBusInterface $messageBus,
+    )
+    {
+    }
+
+    #[Route('/interaction', name: 'app_interaction', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    #[IsCsrfTokenValid('interaction', tokenKey: '_csrf_token')]
+    public function execute(Request $request): Response
+    {
+        /** @var Player $player */
+        $player = $this->getUser();
+
+        try {
+            $context = $this->interactionEngine->getContext($request->getPayload()->getString('context'));
+            $object = $this->gameObjectEngine->get($request->getPayload()->getString('object'));
+        } catch (InteractionContextNotFoundException|GameObjectNotFound $e) {
+            throw new BadRequestHttpException($e->getMessage(), $e);
+        }
+
+        $interactionId = $request->getPayload()->getString('interaction');
+        $interaction = $this->interactionEngine->find($object, $player->getGameObject(), $context, $interactionId)
+            ?? throw $this->createAccessDeniedException(sprintf('Interaction "%s" not available on object "%s"', $interactionId, $object->getId()));
+
+        try {
+            $this->messageBus->dispatch($interaction);
+        } catch (HandlerFailedException $e) {
+            // rethrow the handler exception (e.g. UserNotificationException, handled by the notification listener)
+            throw $e->getWrappedExceptions()[array_key_first($e->getWrappedExceptions())] ?? $e;
+        }
+
+        // The UI is updated by the Mercure streams: a Turbo request needs no content
+        if (TurboBundle::STREAM_FORMAT === $request->getPreferredFormat()) {
+            $request->setRequestFormat(TurboBundle::STREAM_FORMAT);
+            return new Response();
+        }
+
+        return $this->redirectToRoute('app_map', status: Response::HTTP_SEE_OTHER);
+    }
+}

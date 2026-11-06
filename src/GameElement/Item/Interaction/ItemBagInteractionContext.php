@@ -7,4 +7,8 @@ use App\GameElement\Interaction\InteractionContextInterface;
 /** The object is shown as an item in a bag */
 final readonly class ItemBagInteractionContext implements InteractionContextInterface
 {
+    public static function getName(): string
+    {
+        return 'item_bag';
+    }
 }

@@ -3,12 +3,18 @@
 namespace App\GameElement\Equipment\Interaction;
 
 use App\GameElement\Interaction\AbstractInteraction;
-use App\GameElement\Interaction\Action;
 
 class UnequipInteraction extends AbstractInteraction
 {
-    public function __construct(Action $action)
+    public const string ID = 'equipment.unequip';
+
+    public function __construct()
     {
-        parent::__construct("Unequip", $action);
+        parent::__construct('Unequip');
+    }
+
+    public function getId(): string
+    {
+        return self::ID;
     }
 }

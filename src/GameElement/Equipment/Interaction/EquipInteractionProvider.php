@@ -3,7 +3,6 @@
 namespace App\GameElement\Equipment\Interaction;
 
 use App\GameElement\Equipment\Component\EquipmentComponent;
-use App\GameElement\Interaction\Action;
 use App\GameElement\Interaction\InteractionContextInterface;
 use App\GameElement\Interaction\InteractionProviderInterface;
 use App\GameElement\Item\Component\ItemInBagSlotComponent;
@@ -21,6 +20,6 @@ readonly class EquipInteractionProvider implements InteractionProviderInterface
             return;
         }
 
-        yield new EquipInteraction(new Action('app_item_equip', ['id' => $object->getId()]));
+        yield new EquipInteraction();
     }
 }

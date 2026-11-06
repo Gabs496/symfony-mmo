@@ -3,7 +3,6 @@
 namespace App\GameElement\Item\Interaction;
 
 use App\GameElement\Healing\Component\HealingComponent;
-use App\GameElement\Interaction\Action;
 use App\GameElement\Interaction\InteractionContextInterface;
 use App\GameElement\Interaction\InteractionProviderInterface;
 use App\GameElement\Item\Component\ItemInBagSlotComponent;
@@ -23,9 +22,9 @@ readonly class ItemInteractionProvider implements InteractionProviderInterface
         }
 
         if ($object->hasComponent(HealingComponent::class)) {
-            yield new EatInteraction(new Action('app_item_eat', ['id' => $object->getId()]));
+            yield new EatInteraction();
         }
 
-        yield new DropInteraction(new Action('app_item_drop', ['id' => $object->getId()]));
+        yield new DropInteraction();
     }
 }
