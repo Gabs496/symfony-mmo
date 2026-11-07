@@ -13,9 +13,10 @@ use PennyPHP\Core\Entity\GameComponent;
 class EquipmentComponent extends GameComponent
 {
     public function __construct(
-        private readonly string $targetSlot,
-        /** @var array<AbstractStat> */
         #[Column]
+        private readonly string $targetSlot,
+        /** @var array<AbstractStat> json_document keeps the stat classes (plain json would load empty arrays) */
+        #[Column(type: 'json_document', nullable: false)]
         private array           $stats = [],
     )
     {

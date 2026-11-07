@@ -15,11 +15,12 @@ class EquippedRepository extends ServiceEntityRepository
     }
 
 
-    public function findEquipped(GameObjectInterface $equipmentSet, ?string $slot = null): ?EquippedComponent
+    /** The item equipped by $equipmentSet (the owner, e.g. the player character) in $slot */
+    public function findEquipped(GameObjectInterface $equipmentSet, string $slot): ?EquippedComponent
     {
         return $this->findOneBy([
-            'gameObject' => $equipmentSet->getId(),
-            'slot' => $slot
+            'equipmentSetId' => $equipmentSet->getId(),
+            'slot' => $slot,
         ]);
     }
 }

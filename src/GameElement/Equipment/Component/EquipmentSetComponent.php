@@ -2,7 +2,6 @@
 
 namespace App\GameElement\Equipment\Component;
 
-use App\GameElement\Equipment\EquipmentSet\BaseEquipmentSlotTypes;
 use App\GameElement\Equipment\EquipmentSlotSetInterface;
 use Attribute;
 use Doctrine\ORM\Mapping\Column;
