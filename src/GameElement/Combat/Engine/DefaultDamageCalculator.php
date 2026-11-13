@@ -1,11 +1,10 @@
 <?php
 
-namespace App\Engine\Combat;
+namespace App\GameElement\Combat\Engine;
 
 use App\Engine\Math;
 use App\GameElement\Combat\Component\Stat\PhysicalAttackStat;
 use App\GameElement\Combat\Component\Stat\PhysicalDefenseStat;
-use App\GameElement\Combat\Engine\DamageCalculatorInterface;
 use App\GameElement\Combat\Phase\Attack;
 use App\GameElement\Combat\Phase\Damage;
 use App\GameElement\Combat\Phase\Defense;
