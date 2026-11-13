@@ -17,8 +17,9 @@ class CombatComponent extends GameComponent
         /** @var AbstractStat[] $stats */
         #[Column(type: 'json_document', nullable: false)]
         protected array  $stats,
-        #[Column(type: 'string', nullable: false)]
-        protected string $managerId,
+        /** null = DefaultCombatManager (see CombatEngine::getCombatManager) */
+        #[Column(type: 'string', nullable: true)]
+        protected ?string $managerId = null,
     )
     {
         parent::__construct();
@@ -52,7 +53,7 @@ class CombatComponent extends GameComponent
         return null;
     }
 
-    public function getManagerId(): string
+    public function getManagerId(): ?string
     {
         return $this->managerId;
     }

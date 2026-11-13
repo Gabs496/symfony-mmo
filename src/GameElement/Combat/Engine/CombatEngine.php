@@ -21,6 +21,7 @@ readonly class CombatEngine
         #[AutowireIterator('combat.manager')]
         /** @var iterable<CombatManagerInterface> */
         private iterable $combatManagers,
+        private DefaultCombatManager $defaultCombatManager,
     )
     {
 
@@ -59,6 +60,11 @@ readonly class CombatEngine
 
     private function getCombatManager(CombatComponent $combat): CombatManagerInterface
     {
+        // No manager declared: default rules. An unknown id is still an error (typo, removed manager)
+        if ($combat->getManagerId() === null) {
+            return $this->defaultCombatManager;
+        }
+
         foreach ($this->combatManagers as $combatManager) {
             if ($combatManager::getId() === $combat->getManagerId()) {
                 return $combatManager;

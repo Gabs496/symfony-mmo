@@ -4,35 +4,32 @@ namespace App\GameElement\Mob\Combat;
 
 use App\GameElement\Character\Component\CharacterComponent;
 use App\GameElement\Character\Engine\HealthEngine;
-use App\GameElement\Combat\Component\CombatComponent;
 use App\GameElement\Combat\Engine\CombatEngine;
-use App\GameElement\Combat\Engine\CombatManagerInterface;
 use App\GameElement\Combat\Engine\CombatStatEngine;
 use App\GameElement\Combat\Engine\CombatSystemInterface;
+use App\GameElement\Combat\Engine\DefaultCombatManager;
 use App\GameElement\Combat\Phase\Attack;
 use App\GameElement\Combat\Phase\AttackResult;
-use App\GameElement\Combat\Phase\Damage;
 use App\GameElement\Combat\Phase\Defense;
-use App\GameElement\Combat\StatCollection;
 use App\GameElement\Mob\Event\MobDefeatEvent;
-use PennyPHP\Core\GameObjectInterface;
 use PennyPHP\Core\Repository\GameObjectRepository;
-use RuntimeException;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
-readonly class MobCombatManager implements CombatManagerInterface
+/** Default rules + a defeated mob is removed from the world, otherwise it counterattacks */
+readonly class MobCombatManager extends DefaultCombatManager
 {
     public const string ID = 'mob_combat_manager';
 
     public function __construct(
-        private GameObjectRepository     $gameObjectRepository,
-        private HealthEngine             $healthEngine,
-        private CombatSystemInterface    $combatSystem,
-        private EventDispatcherInterface $eventDispatcher,
-        private CombatEngine             $combatEngine,
-        private CombatStatEngine         $combatStatEngine,
+        CombatStatEngine         $combatStatEngine,
+        CombatSystemInterface    $combatSystem,
+        HealthEngine             $healthEngine,
+        GameObjectRepository     $gameObjectRepository,
+        EventDispatcherInterface $eventDispatcher,
+        private CombatEngine     $combatEngine,
     )
     {
+        parent::__construct($combatStatEngine, $combatSystem, $healthEngine, $gameObjectRepository, $eventDispatcher);
     }
 
     public static function getId(): string
@@ -40,81 +37,31 @@ readonly class MobCombatManager implements CombatManagerInterface
         return self::ID;
     }
 
-    public function generateAttack(GameObjectInterface $attacker, GameObjectInterface $defender): Attack
-    {
-        if (!$combat = $attacker->getComponent(CombatComponent::class)) {
-            throw new RuntimeException(sprintf('Attacker does not have %s component', CombatComponent::class));
-        }
-        $statCollection = $this->combatStatEngine->getOffensiveStats($attacker);
-        $this->calculateBonusAttack($statCollection);
-        return new Attack($attacker, $statCollection);
-    }
-
-    public function generateDefense(Attack $attack, GameObjectInterface $defender): Defense
-    {
-        if (!$combat = $defender->getComponent(CombatComponent::class)) {
-            throw new RuntimeException(sprintf('Defender does not have %s component', CombatComponent::class));
-        }
-
-        return new Defense($defender, $this->combatStatEngine->getDefensiveStats($defender));
-    }
-
     public function defend(Attack $attack, Defense $defense): AttackResult
     {
-        $damage = $this->combatSystem->calculateDamage($attack, $defense);
-        $this->receiveDamage($defense, $damage);
-        $attackResult = new AttackResult($attack, $defense, $damage);
+        $attackResult = parent::defend($attack, $defense);
 
-
-        $defender = $defense->getDefender();
-        if (!$characterComponent = $defender->getComponent(CharacterComponent::class)) {
-            throw new RuntimeException(sprintf('Defender %s:%s does not have %s component', $defender::class, $defender->getId(), CharacterComponent::class));
-        }
-        if (!$characterComponent->isAlive()) {
-            $this->gameObjectRepository->remove($defender);
-            $attackResult->setIsDefeated(true);
+        if ($attackResult->isDefeated()) {
+            $this->gameObjectRepository->remove($defense->getDefender());
         }
 
         return $attackResult;
     }
 
-    public function afterAttack(AttackResult $attackResult)
-    {
-
-    }
-
     public function afterDefense(AttackResult $defenseResult): void
     {
+        parent::afterDefense($defenseResult);
+
         $defender = $defenseResult->getDefense()->getDefender();
         $attacker = $defenseResult->getAttack()->getAttacker();
 
         if ($defenseResult->isDefeated()) {
             $this->eventDispatcher->dispatch(new MobDefeatEvent($attacker, $defender));
+            return;
         }
 
-        if (!$characterComponent = $defender->getComponent(CharacterComponent::class)) {
-            throw new RuntimeException(sprintf('Defender %s:%s does not have %s component', $defender::class, $defender->getId(), CharacterComponent::class));
-        }
-
-        if ($characterComponent->isAlive()) {
+        if ($defender->getComponent(CharacterComponent::class)?->isAlive()) {
             $this->combatEngine->attack($defender, $attacker);
         }
     }
-
-    private function receiveDamage(Defense $defense, Damage $damage): void
-    {
-        $defender = $defense->getDefender();
-        $this->healthEngine->decreaseCurrentHealth($defender, $damage->getValue());
-        $this->gameObjectRepository->save($defender);
-    }
-
-
-    private function calculateBonusAttack(StatCollection $statCollection): void
-    {
-        foreach ($statCollection->getStats() as $stat) {
-            $statCollection->increase($stat::class, $this->combatSystem::getBonusAttack($stat->getValue()));
-
-        }
-    }
-
 }
