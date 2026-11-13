@@ -3,28 +3,21 @@
 namespace App\GameElement\Crafting\Activity;
 
 use App\GameElement\Activity\AbstractActivity;
-use App\GameElement\Crafting\AbstractItemRecipe;
-use App\GameElement\Reward\RewardInterface;
 use PennyPHP\Core\GameObjectInterface;
 
+/** Serialized into the activity queue: keeps only the recipe id (recipes are services), resolve it with RecipeBook */
 class RecipeCraftingActivity extends AbstractActivity
 {
     public function __construct(
-        GameObjectInterface                 $subject,
-        private readonly AbstractItemRecipe $recipe,
+        GameObjectInterface      $subject,
+        private readonly string $recipeId,
     )
     {
         parent::__construct($subject);
     }
 
-    public function getRecipe(): AbstractItemRecipe
+    public function getRecipeId(): string
     {
-        return $this->recipe;
-    }
-
-    /** @return RewardInterface[] */
-    public function getRewards(): array
-    {
-        return $this->recipe->getRewards();
+        return $this->recipeId;
     }
 }

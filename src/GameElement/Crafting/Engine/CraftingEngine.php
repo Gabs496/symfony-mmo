@@ -37,7 +37,7 @@ readonly class CraftingEngine
             throw new IngredientNotAvailableException('Recipe ingredients not availables');
         }
 
-        $this->activityEngine->run(new RecipeCraftingActivity($subject, $recipe));
+        $this->activityEngine->run(new RecipeCraftingActivity($subject, $recipe->getId()));
     }
 
     public function craft(GameObjectInterface $subject, AbstractItemRecipe $recipe): void

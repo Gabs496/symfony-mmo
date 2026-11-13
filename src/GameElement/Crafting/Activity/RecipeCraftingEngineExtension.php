@@ -5,12 +5,14 @@ namespace App\GameElement\Crafting\Activity;
 use App\GameElement\Activity\AbstractActivity;
 use App\GameElement\Activity\Engine\ActivityEngineExtensionInterface;
 use App\GameElement\Crafting\Engine\CraftingEngine;
+use App\GameElement\Crafting\Engine\RecipeBook;
 
 /** @extends ActivityEngineExtensionInterface<RecipeCraftingActivity> */
 readonly class RecipeCraftingEngineExtension implements ActivityEngineExtensionInterface
 {
     public function __construct(
         private CraftingEngine $engine,
+        private RecipeBook     $recipeBook,
     )
     {
     }
@@ -27,7 +29,7 @@ readonly class RecipeCraftingEngineExtension implements ActivityEngineExtensionI
 
     public function getDuration(AbstractActivity $activity): float
     {
-        return $activity->getRecipe()->getCraftingTime();
+        return $this->recipeBook->getRecipe($activity->getRecipeId())->getCraftingTime();
     }
 
     public function beforeStart(AbstractActivity $activity): void
@@ -36,7 +38,7 @@ readonly class RecipeCraftingEngineExtension implements ActivityEngineExtensionI
 
     public function onComplete(AbstractActivity $activity): void
     {
-        $this->engine->craft($activity->getSubject(), $activity->getRecipe());
+        $this->engine->craft($activity->getSubject(), $this->recipeBook->getRecipe($activity->getRecipeId()));
     }
 
     public function onFinish(AbstractActivity $activity): void
