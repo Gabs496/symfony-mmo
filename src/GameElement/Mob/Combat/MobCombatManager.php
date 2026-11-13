@@ -6,7 +6,7 @@ use App\GameElement\Character\Component\CharacterComponent;
 use App\GameElement\Character\Engine\HealthEngine;
 use App\GameElement\Combat\Engine\CombatEngine;
 use App\GameElement\Combat\Engine\CombatStatEngine;
-use App\GameElement\Combat\Engine\CombatSystemInterface;
+use App\GameElement\Combat\Engine\DamageCalculatorInterface;
 use App\GameElement\Combat\Engine\DefaultCombatManager;
 use App\GameElement\Combat\Phase\Attack;
 use App\GameElement\Combat\Phase\AttackResult;
@@ -21,12 +21,12 @@ readonly class MobCombatManager extends DefaultCombatManager
     public const string ID = 'mob_combat_manager';
 
     public function __construct(
-        CombatStatEngine         $combatStatEngine,
-        CombatSystemInterface    $combatSystem,
-        HealthEngine             $healthEngine,
-        GameObjectRepository     $gameObjectRepository,
-        EventDispatcherInterface $eventDispatcher,
-        private CombatEngine     $combatEngine,
+        CombatStatEngine          $combatStatEngine,
+        DamageCalculatorInterface $combatSystem,
+        HealthEngine              $healthEngine,
+        GameObjectRepository      $gameObjectRepository,
+        EventDispatcherInterface  $eventDispatcher,
+        private CombatEngine      $combatEngine,
     )
     {
         parent::__construct($combatStatEngine, $combatSystem, $healthEngine, $gameObjectRepository, $eventDispatcher);

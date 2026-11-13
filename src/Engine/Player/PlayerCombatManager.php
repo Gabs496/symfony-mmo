@@ -5,7 +5,7 @@ namespace App\Engine\Player;
 use App\Engine\Math;
 use App\GameElement\Character\Engine\HealthEngine;
 use App\GameElement\Combat\Engine\CombatStatEngine;
-use App\GameElement\Combat\Engine\CombatSystemInterface;
+use App\GameElement\Combat\Engine\DamageCalculatorInterface;
 use App\GameElement\Combat\Engine\DefaultCombatManager;
 use App\GameElement\Combat\Phase\Attack;
 use App\GameElement\Combat\Phase\AttackResult;
@@ -24,7 +24,7 @@ readonly class PlayerCombatManager extends DefaultCombatManager
 
     public function __construct(
         CombatStatEngine                  $combatStatEngine,
-        CombatSystemInterface             $combatSystem,
+        DamageCalculatorInterface         $combatSystem,
         HealthEngine                      $healthEngine,
         GameObjectRepository              $gameObjectRepository,
         EventDispatcherInterface          $eventDispatcher,

@@ -5,15 +5,14 @@ namespace App\Engine\Combat;
 use App\Engine\Math;
 use App\GameElement\Combat\Component\Stat\PhysicalAttackStat;
 use App\GameElement\Combat\Component\Stat\PhysicalDefenseStat;
-use App\GameElement\Combat\Engine\CombatSystemInterface;
+use App\GameElement\Combat\Engine\DamageCalculatorInterface;
 use App\GameElement\Combat\Phase\Attack;
 use App\GameElement\Combat\Phase\Damage;
 use App\GameElement\Combat\Phase\Defense;
 
-class CombatSystem implements CombatSystemInterface
+class DefaultDamageCalculator implements DamageCalculatorInterface
 {
     protected const float MINIMUM_DAMAGE = 0.01;
-    protected const float MAXIMUM_BONUS_ATTACK_PERCENTAGE = 0.1;
 
     public function calculateDamage(Attack $attack, Defense $defense): Damage
     {
@@ -37,12 +36,5 @@ class CombatSystem implements CombatSystemInterface
         }
 
         return $damage;
-    }
-
-    public static function getBonusAttack(float $damage): float
-    {
-        $maximumBonusDamage = Math::mul($damage, self::MAXIMUM_BONUS_ATTACK_PERCENTAGE);
-        $randomPercentage = bcmul(rand(1, 100), 0.01, 2);
-        return Math::mul($maximumBonusDamage, $randomPercentage);
     }
 }

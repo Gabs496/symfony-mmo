@@ -14,7 +14,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Manager used by CombatEngine for fighters whose CombatComponent does not declare a managerId.
- * Plain rules: stats from CombatStatEngine (+ random attack bonus), damage applied to the health,
+ * Plain rules: stats from CombatStatEngine, damage applied to the health,
  * DefeatEvent when the defender reaches 0 health. No notifications, no counterattack, no removal:
  * fighters needing more behavior declare their own manager (or extend this one).
  */
@@ -23,11 +23,11 @@ readonly class DefaultCombatManager implements CombatManagerInterface
     public const string ID = 'default_combat_manager';
 
     public function __construct(
-        protected CombatStatEngine         $combatStatEngine,
-        protected CombatSystemInterface    $combatSystem,
-        protected HealthEngine             $healthEngine,
-        protected GameObjectRepository     $gameObjectRepository,
-        protected EventDispatcherInterface $eventDispatcher,
+        protected CombatStatEngine          $combatStatEngine,
+        protected DamageCalculatorInterface $combatSystem,
+        protected HealthEngine              $healthEngine,
+        protected GameObjectRepository      $gameObjectRepository,
+        protected EventDispatcherInterface  $eventDispatcher,
     )
     {
     }
@@ -39,12 +39,7 @@ readonly class DefaultCombatManager implements CombatManagerInterface
 
     public function generateAttack(GameObjectInterface $attacker, GameObjectInterface $defender): Attack
     {
-        $stats = $this->combatStatEngine->getOffensiveStats($attacker);
-        foreach ($stats->getStats() as $stat) {
-            $stats->increase($stat::class, $this->combatSystem::getBonusAttack($stat->getValue()));
-        }
-
-        return new Attack($attacker, $stats);
+        return new Attack($attacker, $this->combatStatEngine->getOffensiveStats($attacker));
     }
 
     public function generateDefense(Attack $attack, GameObjectInterface $defender): Defense
