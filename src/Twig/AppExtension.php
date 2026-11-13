@@ -70,7 +70,13 @@ class AppExtension extends AbstractExtension
 
     public function renderMathStatView(string $value, bool $withSign = false): string
     {
-        return ($withSign ? (Math::round($value) > 0 ? '+' : '-') : '') . Math::getStatViewValue($value);
+        $view = Math::getStatViewValue($value);
+
+        if (!$withSign || $view === '0') {
+            return $view;
+        }
+
+        return (!str_starts_with($view, '-') ? '+' : '') . $view;
     }
 
     public function getPlayerMap(): MapComponent

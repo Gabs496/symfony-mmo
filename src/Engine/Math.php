@@ -9,7 +9,8 @@ class Math
 
     public static function getStatViewValue(string $value): string
     {
-        return number_format(round(bcmul($value, 100, self::SCALE)));
+        // + 0.0 turns -0.0 (e.g. -0.001 rounded) into 0.0, which number_format would print as "-0"
+        return number_format(round(bcmul($value, 100, self::SCALE)) + 0.0);
     }
 
     public static function add(string $a, string $b, bool $round = true): string
