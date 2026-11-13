@@ -45,5 +45,7 @@ services:
             tags: [ 'interaction.provider' ]
         App\GameElement\Interaction\InteractionContextInterface:
             tags: [ 'interaction.context' ]
+        App\GameElement\Combat\CombatStatProviderInterface:
+            tags: [ 'combat.stat_provider' ]
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

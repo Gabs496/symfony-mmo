@@ -6,17 +6,13 @@ use App\Engine\Math;
 use App\Entity\Data\Player;
 use App\GameElement\Character\Component\CharacterComponent;
 use App\GameElement\Character\Engine\HealthEngine;
-use App\GameElement\Combat\Component\CombatComponent;
-use App\GameElement\Combat\Component\Stat\DefensiveStat;
-use App\GameElement\Combat\Component\Stat\OffensiveStat;
 use App\GameElement\Combat\Engine\CombatManagerInterface;
+use App\GameElement\Combat\Engine\CombatStatEngine;
 use App\GameElement\Combat\Engine\CombatSystemInterface;
 use App\GameElement\Combat\Phase\Attack;
 use App\GameElement\Combat\Phase\AttackResult;
 use App\GameElement\Combat\Phase\Defense;
 use App\GameElement\Combat\StatCollection;
-use App\GameElement\Equipment\Component\EquipmentComponent;
-use App\GameElement\Equipment\Component\EquipmentSetComponent;
 use App\GameElement\Notification\Engine\NotificationEngine;
 use App\GameElement\Render\Component\RenderComponent;
 use App\Repository\Data\PlayerCharacterRepository;
@@ -37,6 +33,7 @@ readonly class PlayerCombatManager implements CombatManagerInterface
         private HealthEngine              $healthEngine,
         private CombatSystemInterface     $combatSystem,
         private GameObjectRepository      $gameObjectRepository,
+        private CombatStatEngine          $combatStatEngine,
     )
     {
     }
@@ -54,11 +51,8 @@ readonly class PlayerCombatManager implements CombatManagerInterface
 
     public function generateDefense(Attack $attack, GameObjectInterface $defender): Defense
     {
-        $player = $this->playerCharacterRepository->findOneBy(['gameObject' => $defender]);
-        $statCollection = new StatCollection();
-        $this->calculateBaseDefense($statCollection);
-        $this->calculateEquipmentDefense($player, $statCollection);
-        return new Defense($defender, $statCollection);
+        // base + equipment (and any other CombatStatProviderInterface)
+        return new Defense($defender, $this->combatStatEngine->getDefensiveStats($defender));
     }
 
     public function defend(Attack $attack, Defense $defense): AttackResult
@@ -71,7 +65,7 @@ readonly class PlayerCombatManager implements CombatManagerInterface
         $this->gameObjectRepository->save($defender);
 
         $player = $this->playerCharacterRepository->findOneBy(['gameObject' => $defense->getDefender()]);
-        $this->notificationEngine->danger($player, '<span class="fas fa-shield"></span> You have received ' . Math::getStatViewValue($damage->getValue()) . ' damage');
+        $this->notificationEngine->danger($player->getId(), '<span class="fas fa-shield"></span> You have received ' . Math::getStatViewValue($damage->getValue()) . ' damage');
 
         return new AttackResult($attack, $defense, $damage, !$defender->getComponent(CharacterComponent::class)->isAlive());
     }
@@ -85,13 +79,13 @@ readonly class PlayerCombatManager implements CombatManagerInterface
     {
         /** @var Player $player */
         $player = $this->playerCharacterRepository->findOneBy(['gameObject' => $attackResult->getAttack()->getAttacker()]);
-        $this->notificationEngine->success($player, '<span class="fas fa-sword"></span> You have inflicted ' . Math::getStatViewValue($attackResult->getDamage()->getValue()) . ' damage');
+        $this->notificationEngine->success($player->getId(), '<span class="fas fa-sword"></span> You have inflicted ' . Math::getStatViewValue($attackResult->getDamage()->getValue()) . ' damage');
 
         $defender = $attackResult->getDefense()->getDefender();
 
         if ($attackResult->isDefeated()) {
             if ($render = $defender->getComponent(RenderComponent::class)) {
-                $this->notificationEngine->success($player, '<span class="fas fa-swords"></span> You have defeated ' . $render->getComponentName());
+                $this->notificationEngine->success($player->getId(), '<span class="fas fa-swords"></span> You have defeated ' . $render->getName());
             }
         }
     }
@@ -102,32 +96,10 @@ readonly class PlayerCombatManager implements CombatManagerInterface
 
     private function getAttackStats(GameObjectInterface $gameObject): StatCollection
     {
-        $player = $this->playerCharacterRepository->findOneBy(['gameObject' => $gameObject]);
-        $statCollection = new StatCollection();
-        $this->calculateBaseAttack($player, $statCollection);
-        $this->calculateEquipmentAttack($player, $statCollection);
+        // base + equipment (and any other CombatStatProviderInterface), then the random bonus
+        $statCollection = $this->combatStatEngine->getOffensiveStats($gameObject);
         $this->calculateBonusAttack($statCollection);
         return $statCollection;
-    }
-
-    private function calculateBaseAttack(Player $attacker, StatCollection $statCollection): void
-    {
-        $combatComponent = $attacker->getGameObject()->getComponent(CombatComponent::class);
-        foreach ($combatComponent->getOffensiveStats() as $stat) {
-            $statCollection->increase($stat::class, $stat->getValue());
-        }
-    }
-
-    private function calculateEquipmentAttack(Player $attacker, StatCollection $statCollection): void
-    {
-        $equipmentSet = $attacker->getGameObject()->getComponent(EquipmentSetComponent::class);
-        foreach ($equipmentSet->getEquipments() as $equipment) {
-            foreach ($equipment->getComponent(EquipmentComponent::class)->getStats() as $stat) {
-                if ($stat instanceof OffensiveStat) {
-                    $statCollection->increase($stat::class, $stat->getValue());
-                }
-            }
-        }
     }
 
     private function calculateBonusAttack(StatCollection $statCollection): void
@@ -135,22 +107,6 @@ readonly class PlayerCombatManager implements CombatManagerInterface
         foreach ($statCollection->getStats() as $stat) {
             $statCollection->increase($stat::class, $this->combatSystem::getBonusAttack($stat->getValue()));
 
-        }
-    }
-
-    private function calculateBaseDefense(StatCollection $statCollection): void
-    {
-        //Defense can only be increased by equipment or others
-    }
-
-    private function calculateEquipmentDefense(Player $defender, StatCollection $statCollection): void
-    {
-        foreach ($defender->getGameObject()->getComponent(EquipmentSetComponent::class)->getEquipments() as $equipment) {
-            foreach ($equipment->getComponent(EquipmentComponent::class)->getStats() as $stat) {
-                if ($stat instanceof DefensiveStat) {
-                    $statCollection->increase($stat::class, $stat->getValue());
-                }
-            }
         }
     }
 }

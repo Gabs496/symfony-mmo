@@ -7,6 +7,7 @@ use App\GameElement\Character\Engine\HealthEngine;
 use App\GameElement\Combat\Component\CombatComponent;
 use App\GameElement\Combat\Engine\CombatEngine;
 use App\GameElement\Combat\Engine\CombatManagerInterface;
+use App\GameElement\Combat\Engine\CombatStatEngine;
 use App\GameElement\Combat\Engine\CombatSystemInterface;
 use App\GameElement\Combat\Phase\Attack;
 use App\GameElement\Combat\Phase\AttackResult;
@@ -29,6 +30,7 @@ readonly class MobCombatManager implements CombatManagerInterface
         private CombatSystemInterface    $combatSystem,
         private EventDispatcherInterface $eventDispatcher,
         private CombatEngine             $combatEngine,
+        private CombatStatEngine         $combatStatEngine,
     )
     {
     }
@@ -43,8 +45,7 @@ readonly class MobCombatManager implements CombatManagerInterface
         if (!$combat = $attacker->getComponent(CombatComponent::class)) {
             throw new RuntimeException(sprintf('Attacker does not have %s component', CombatComponent::class));
         }
-        $statCollection = new StatCollection();
-        $this->calculateBaseAttack($combat, $statCollection);
+        $statCollection = $this->combatStatEngine->getOffensiveStats($attacker);
         $this->calculateBonusAttack($statCollection);
         return new Attack($attacker, $statCollection);
     }
@@ -55,9 +56,7 @@ readonly class MobCombatManager implements CombatManagerInterface
             throw new RuntimeException(sprintf('Defender does not have %s component', CombatComponent::class));
         }
 
-        $statCollection = new StatCollection();
-        $this->calculateBaseDefense($combat, $statCollection);
-        return new Defense($defender, $statCollection);
+        return new Defense($defender, $this->combatStatEngine->getDefensiveStats($defender));
     }
 
     public function defend(Attack $attack, Defense $defense): AttackResult
@@ -109,12 +108,6 @@ readonly class MobCombatManager implements CombatManagerInterface
         $this->gameObjectRepository->save($defender);
     }
 
-    private function calculateBaseAttack(CombatComponent $attacker, StatCollection $statCollection): void
-    {
-        foreach ($attacker->getOffensiveStats() as $stat) {
-            $statCollection->increase($stat::class, $stat->getValue());
-        }
-    }
 
     private function calculateBonusAttack(StatCollection $statCollection): void
     {
@@ -124,10 +117,4 @@ readonly class MobCombatManager implements CombatManagerInterface
         }
     }
 
-    private function calculateBaseDefense(CombatComponent $defender, StatCollection $statCollection): void
-    {
-        foreach ($defender->getDefensiveStats() as $stat) {
-            $statCollection->increase($stat::class, $stat->getValue());
-        }
-    }
 }

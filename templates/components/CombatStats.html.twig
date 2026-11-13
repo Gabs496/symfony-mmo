@@ -1,8 +1,13 @@
 <div{{ attributes }}>
-    {% for stat in this.combat.stats %}
+    {% for row in this.rows %}
         <div class="row">
-            <div class="col-auto">{{ stat.label|trans }}</div>
-            <div class="col-auto ms-auto">{{ math_stat_view(stat.value, true) }}</div>
+            <div class="col-auto">{{ row.label|trans }}</div>
+            <div class="col-auto ms-auto">
+                {{ math_stat_view(row.value, true) }}
+                {% if row.bonus > 0 %}
+                    <span class="small text-success" title="{{ 'Equipment'|trans }}">({{ math_stat_view(row.bonus, true) }})</span>
+                {% endif %}
+            </div>
         </div>
     {% endfor %}
 </div>

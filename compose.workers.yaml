@@ -1,14 +1,18 @@
 services:
   worker:
     extends:
+      file: compose.yaml
       service: php-fpm
+    profiles: [base]
     depends_on:
       - database
   worker_database:
     extends:
       service: worker
+    profiles: !reset []
     command: "/var/www/html/bin/console messenger:consume game_reward scheduler_game_map_spawn -vv"
   worker_game_activity:
     extends:
       service: worker
+    profiles: !reset []
     command: "/var/www/html/bin/console messenger:consume game_activity --sleep=0.05 -vv"

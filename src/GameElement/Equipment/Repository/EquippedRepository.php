@@ -15,6 +15,12 @@ class EquippedRepository extends ServiceEntityRepository
     }
 
 
+    /** @return EquippedComponent[] all the items equipped by $equipmentSet */
+    public function findAllEquipped(GameObjectInterface $equipmentSet): array
+    {
+        return $this->findBy(['equipmentSetId' => $equipmentSet->getId()]);
+    }
+
     /** The item equipped by $equipmentSet (the owner, e.g. the player character) in $slot */
     public function findEquipped(GameObjectInterface $equipmentSet, string $slot): ?EquippedComponent
     {
