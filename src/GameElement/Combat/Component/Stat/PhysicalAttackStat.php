@@ -7,6 +7,6 @@ class PhysicalAttackStat extends OffensiveStat
 
     public static function getLabel(): string
     {
-        return 'Phisical attack';
+        return 'Physical attack';
     }
 }
