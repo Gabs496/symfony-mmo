@@ -28,8 +28,9 @@ class ObjectSpawn
         protected string $prototypeId,
         #[Column]
         protected int    $maxAvailability,
+        /** Probability (0-1) */
         #[Column]
-        protected float  $spawnRate
+        protected float  $spawnRate,
     )
     {
         $this->id = Uuid::v7();
@@ -79,5 +80,4 @@ class ObjectSpawn
     {
         $this->spawnRate = $spawnRate;
     }
-
 }

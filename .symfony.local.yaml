@@ -6,13 +6,9 @@ workers:
 #    cmd: [ 'sudo', 'docker' , 'compose', 'up']
 #    watch: ['docker-compose.yml', 'docker-compose.override.yml']
   messenger_consume_async: ~
-  # Start scheduler that will generate resources in maps
   messenger_consume_game_reward:
     cmd: [ 'symfony', 'console', 'messenger:consume', 'game_reward' ]
     watch: [ 'config', 'src', 'templates', 'vendor' ]
   messenger_consume_game_activity:
     cmd: [ 'symfony', 'console', 'messenger:consume', 'game_activity', '--sleep', '0.05' ]
-    watch: [ 'config', 'src', 'templates', 'vendor' ]
-  messenger_consume_scheduler_game_map_spawn:
-    cmd: [ 'symfony', 'console', 'messenger:consume', 'scheduler_game_map_spawn' ]
     watch: [ 'config', 'src', 'templates', 'vendor' ]

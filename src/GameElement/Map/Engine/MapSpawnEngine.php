@@ -17,10 +17,10 @@ readonly class MapSpawnEngine
 
     }
 
-    public function spawnNewObject(MapComponent $map, ObjectSpawn $objectSpawn): GameObjectInterface
+    public function spawnNewObject(MapComponent $map, ObjectSpawn $objectSpawn, string $place = 'field'): GameObjectInterface
     {
         $instance = $this->gameObjectEngine->make($objectSpawn->getPrototypeId());
-        $instance->setComponent(new InMapComponent($map, 'field'));
+        $instance->setComponent(new InMapComponent($map, $place));
         return $instance;
     }
 }

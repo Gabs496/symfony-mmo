@@ -9,13 +9,16 @@ use Error;
 use PennyPHP\Core\InMemoryGameObjectInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
-use Symfony\Component\Scheduler\Attribute\AsSchedule;
 use Symfony\Component\Scheduler\Event\FailureEvent;
 use Symfony\Component\Scheduler\RecurringMessage;
 use Symfony\Component\Scheduler\Schedule;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
 
-#[AsSchedule('game_map_spawn')]
+/**
+ * @deprecated Unused: objects are now spawned by scouting (App\GameElement\Scouting\Engine\ScoutingEngine).
+ * The #[AsSchedule('game_map_spawn')] attribute has been removed to disable it; to be deleted together with
+ * ObjectSpawnAction and ObjectSpawnHandler.
+ */
 class ObjectSpawnScheduleProvider implements ScheduleProviderInterface
 {
     private ?Schedule $schedule = null;

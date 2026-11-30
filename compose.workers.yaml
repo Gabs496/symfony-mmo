@@ -10,7 +10,7 @@ services:
     extends:
       service: worker
     profiles: !reset []
-    command: "/var/www/html/bin/console messenger:consume game_reward scheduler_game_map_spawn -vv"
+    command: "/var/www/html/bin/console messenger:consume game_reward -vv"
   worker_game_activity:
     extends:
       service: worker
