@@ -13,7 +13,6 @@ class ResourceSpawn extends ObjectSpawn
 {
     public function __construct(
         string         $prototypeId,
-        int            $maxAvailability,
         float          $spawnRate,
         #[Column]
         protected int  $minSpotAvailability,
@@ -21,7 +20,7 @@ class ResourceSpawn extends ObjectSpawn
         protected  int $maxSpotAvailability,
     )
     {
-        parent::__construct($prototypeId, $maxAvailability, $spawnRate);
+        parent::__construct($prototypeId, $spawnRate);
     }
 
     public function getMinSpotAvailability(): int

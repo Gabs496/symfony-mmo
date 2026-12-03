@@ -2,22 +2,18 @@
 
 namespace App\GameElement\Map\Handler;
 
-use App\GameElement\Map\Component\InMapComponent;
-use App\GameElement\Map\Component\MapComponent;
-use App\GameElement\Map\Component\Spawn\ObjectSpawn;
 use App\GameElement\Map\Engine\MapSpawnEngine;
 use App\GameElement\Map\Event\PreSpawnEvent;
 use App\GameElement\Map\Message\ObjectSpawnAction;
-use App\GameElement\Map\Repository\InMapRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
+/** @deprecated Unused: see ObjectSpawnScheduleProvider */
 #[AsMessageHandler]
 readonly class ObjectSpawnHandler
 {
     public function __construct(
-        private InMapRepository $inMapRepository,
         private MapSpawnEngine  $mapSpawnEngine,
         private EventDispatcherInterface $eventDispatcher,
         private EntityManagerInterface $entityManager,
@@ -31,10 +27,6 @@ readonly class ObjectSpawnHandler
         $map = $event->getMap();
         $objectSpawn = $event->getObjectSpawn();
 
-        if (!$this->hasFreeSpace($map, $objectSpawn)) {
-            return;
-        }
-
         if ($this->isTimeToSpawn($objectSpawn->getSpawnRate())) {
             $gameObject = $this->mapSpawnEngine->spawnNewObject($map, $objectSpawn);
             $this->eventDispatcher->dispatch(new PreSpawnEvent($map, $objectSpawn, $gameObject));
@@ -47,23 +39,5 @@ readonly class ObjectSpawnHandler
     {
         $randomNumber = bcdiv(random_int(0, 1000000000), 1000000000, 9);
         return bccomp($randomNumber, $spawnRate, 9) !== 1;
-    }
-
-    private function hasFreeSpace(MapComponent $map, ObjectSpawn $objectSpawn): bool
-    {
-
-        return $this->getFreeSpace($map, $objectSpawn) > 0;
-    }
-
-    private function getFreeSpace(MapComponent $map, ObjectSpawn $objectSpawn): int
-    {
-        return $objectSpawn->getMaxAvailability() - $this->getSpaceTaken($map, $objectSpawn);
-    }
-
-    private function getSpaceTaken(MapComponent $map, ObjectSpawn $objectSpawn): int
-    {
-        $spots = $this->inMapRepository->findInMap($map, 'field');
-        $spots = array_filter($spots, fn(InMapComponent $inMapComponent) => $inMapComponent->getGameObject()->isInstanceOf($objectSpawn->getPrototypeId()));
-        return count($spots);
     }
 }

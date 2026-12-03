@@ -26,8 +26,6 @@ class ObjectSpawn
     public function __construct(
         #[Column(length: 50)]
         protected string $prototypeId,
-        #[Column]
-        protected int    $maxAvailability,
         /** Probability (0-1) */
         #[Column]
         protected float  $spawnRate,
@@ -59,16 +57,6 @@ class ObjectSpawn
     public function setPrototypeId(string $prototypeId): void
     {
         $this->prototypeId = $prototypeId;
-    }
-
-    public function getMaxAvailability(): int
-    {
-        return $this->maxAvailability;
-    }
-
-    public function setMaxAvailability(int $maxAvailability): void
-    {
-        $this->maxAvailability = $maxAvailability;
     }
 
     public function getSpawnRate(): float
