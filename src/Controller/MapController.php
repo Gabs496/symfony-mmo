@@ -11,7 +11,9 @@ use App\GameElement\Crafting\Exception\IngredientNotAvailableException;
 use App\GameElement\Interaction\Engine\InteractionEngine;
 use App\GameElement\Item\Exception\ItemQuantityNotAvailableException;
 use App\GameElement\Map\Interaction\MapFieldInteractionContext;
+use App\GameElement\Map\Interaction\MapInteractionContext;
 use App\GameElement\Notification\Exception\UserNotificationException;
+use PennyPHP\Core\Engine\GameObjectEngine;
 use PennyPHP\Core\Entity\GameObject;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,6 +31,8 @@ class MapController extends AbstractController
         private readonly RecipeBook $recipeBook,
         private readonly InteractionEngine $interactionEngine,
         private readonly MapFieldInteractionContext $mapFieldContext,
+        private readonly MapInteractionContext $mapContext,
+        private readonly GameObjectEngine $gameObjectEngine,
     )
     {
 
@@ -58,6 +62,12 @@ class MapController extends AbstractController
         return $this->render('map/home.html.twig', [
             'player' => $user,
             'recipes' => $this->recipeBook->getRecipes(),
+            // actions on the whole map (e.g. scouting it)
+            'mapInteractions' => $user->getMap() === null ? [] : $this->interactionEngine->getInteractions(
+                $this->gameObjectEngine->get($user->getMap()),
+                $user->getGameObject(),
+                $this->mapContext,
+            ),
         ]);
     }
 
