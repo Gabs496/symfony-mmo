@@ -28,6 +28,7 @@ class MapController extends AbstractController
         private readonly PlayerItemEngine $playerItemEngine,
         private readonly RecipeBook $recipeBook,
         private readonly InteractionEngine $interactionEngine,
+        private readonly MapFieldInteractionContext $mapFieldContext,
     )
     {
 
@@ -43,7 +44,7 @@ class MapController extends AbstractController
 
         return $this->render('parts/map_object_interactions.html.twig', [
             'id' => $object->getId(),
-            'interactions' => $this->interactionEngine->getInteractions($object, $player->getGameObject(), new MapFieldInteractionContext()),
+            'interactions' => $this->interactionEngine->getInteractions($object, $player->getGameObject(), $this->mapFieldContext),
         ]);
     }
 

@@ -26,6 +26,10 @@ readonly class InteractionEngine
     /** @return AbstractInteraction[] */
     public function getInteractions(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContextInterface $context): array
     {
+        if (!$context->allows($object, $viewer)) {
+            return [];
+        }
+
         $interactions = [];
         foreach ($this->providers as $provider) {
             foreach ($provider->getInteractions($object, $viewer, $context) as $interaction) {

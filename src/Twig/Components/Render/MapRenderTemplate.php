@@ -37,7 +37,8 @@ class MapRenderTemplate
     public ?ResourceStatus $attachedResourceComponent = null;
 
     public function __construct(
-        private readonly InteractionEngine $interactionEngine,
+        private readonly InteractionEngine          $interactionEngine,
+        private readonly MapFieldInteractionContext $mapFieldContext,
     )
     {
     }
@@ -56,6 +57,6 @@ class MapRenderTemplate
     /** @return AbstractInteraction[]|null null when the viewer is unknown */
     public function getInteractions(): ?array
     {
-        return $this->viewer ? $this->interactionEngine->getInteractions($this->gameObject, $this->viewer, new MapFieldInteractionContext()) : null;
+        return $this->viewer ? $this->interactionEngine->getInteractions($this->gameObject, $this->viewer, $this->mapFieldContext) : null;
     }
 }

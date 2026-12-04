@@ -4,8 +4,8 @@ namespace App\Twig\Components;
 
 use App\Entity\Data\Player;
 use App\GameElement\Map\Component\InMapComponent;
-use App\GameElement\Map\Component\MapComponent;
 use App\GameElement\Map\Repository\InMapRepository;
+use App\GameElement\Map\Visibility\MapVisibilityEngine;
 use App\Repository\Data\PlayerCharacterRepository;
 use App\GameElement\Interaction\Event\ViewerInteractionsChangedEvent;
 use App\Stream\MapObjectStream;
@@ -25,6 +25,7 @@ final class MapField
     public function __construct(
         private readonly InMapRepository           $inMapRepository,
         private readonly PlayerCharacterRepository $playerCharacterRepository,
+        private readonly MapVisibilityEngine       $mapVisibilityEngine,
     )
     {
     }
@@ -45,17 +46,25 @@ final class MapField
         return new ViewerInteractionsChangedEvent();
     }
 
+    /** Objects visible to everyone */
     public function getStreamTopic(): string
     {
         return MapObjectStream::getTopic($this->getMapId());
     }
 
-    /** @return MapComponent[] */
+    /** Objects visible only to some players, including this one (e.g. found by its scouting) */
+    public function getViewerStreamTopic(): string
+    {
+        return MapObjectStream::getTopic($this->getMapId(), $this->getPlayer()->getGameObject()->getId());
+    }
+
+    /** @return InMapComponent[] the objects of the field that the player can see (but itself) */
     public function getInMapComponents(): array
     {
-        $player = $this->getPlayer();
-        return array_filter($this->inMapRepository->findInMap($player->getMap(), 'field'), function (InMapComponent $inMapComponent) use ($player) {
-            return $inMapComponent->getGameObject()->getId() !== $player->getGameObject()->getId();
+        $viewer = $this->getPlayer()->getGameObject();
+        return array_filter($this->inMapRepository->findInMap($this->getMapId(), 'field'), function (InMapComponent $inMapComponent) use ($viewer) {
+            $object = $inMapComponent->getGameObject();
+            return $object->getId() !== $viewer->getId() && $this->mapVisibilityEngine->isVisibleTo($object, $viewer);
         });
     }
 }

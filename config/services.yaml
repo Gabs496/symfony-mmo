@@ -47,5 +47,7 @@ services:
             tags: [ 'interaction.context' ]
         App\GameElement\Combat\CombatStatProviderInterface:
             tags: [ 'combat.stat_provider' ]
+        App\GameElement\Map\Visibility\MapObjectVisibilityProviderInterface:
+            tags: [ 'map.object_visibility' ]
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

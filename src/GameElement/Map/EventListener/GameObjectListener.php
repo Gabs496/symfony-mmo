@@ -3,7 +3,9 @@
 namespace App\GameElement\Map\EventListener;
 
 use App\GameElement\Map\Component\InMapComponent;
+use App\GameElement\Map\Visibility\MapVisibilityEngine;
 use App\Stream\MapObjectStream;
+use App\Stream\PublicMapObjectStream;
 use App\Stream\Streamer;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsEntityListener;
@@ -16,7 +18,8 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
 /**
  * Sends to the players looking at a map field a Turbo Stream with the new rendering of each game object that
- * changed in it. Changes are collected during the Doctrine flush and published once on postFlush, so an object
+ * changed in it: a public one when everyone can see the object, otherwise a private one to each player allowed to
+ * see it (MapVisibilityEngine, e.g. only the scout of an object found by scouting). Changes are collected during the Doctrine flush and published once on postFlush, so an object
  * whose components change several times in the same flush is rendered and sent only once.
  *
  * - InMapComponent persisted / moved into a field   -> append
@@ -39,7 +42,8 @@ class GameObjectListener
     private array $pending = [];
 
     public function __construct(
-        private readonly Streamer $streamer,
+        private readonly Streamer            $streamer,
+        private readonly MapVisibilityEngine $mapVisibilityEngine,
     )
     {
     }
@@ -98,7 +102,14 @@ class GameObjectListener
         $this->pending = [];
 
         foreach ($pending as $item) {
-            $this->streamer->send(new MapObjectStream($item['mapId'], $item['gameObject'], $item['action'], $item['reloadInteractions']));
+            $viewerIds = $this->mapVisibilityEngine->getViewerIds($item['gameObject']);
+            if ($viewerIds === null) {
+                $this->streamer->send(new PublicMapObjectStream($item['mapId'], $item['gameObject'], $item['action'], $item['reloadInteractions']));
+                continue;
+            }
+            foreach ($viewerIds as $viewerId) {
+                $this->streamer->send(new MapObjectStream($item['mapId'], $item['gameObject'], $item['action'], $item['reloadInteractions'], $viewerId));
+            }
         }
     }
 
