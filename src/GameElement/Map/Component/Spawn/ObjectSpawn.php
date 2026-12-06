@@ -2,51 +2,27 @@
 
 namespace App\GameElement\Map\Component\Spawn;
 
-use App\GameElement\Map\Component\MapComponent;
-use Doctrine\ORM\Mapping\Column;
-use Doctrine\ORM\Mapping\Entity;
-use Doctrine\ORM\Mapping\Id;
-use Doctrine\ORM\Mapping\InheritanceType;
-use Doctrine\ORM\Mapping\ManyToOne;
-use Doctrine\ORM\Mapping\Table;
-use Symfony\Component\Uid\Uuid;
-
-#[Entity]
-#[Table(name: 'map_object_spawn')]
-#[InheritanceType('JOINED')]
+/**
+ * An object that can appear in a map, declared in MapComponent(spawns: [...]): found by scouting, or spawned by the
+ * optional scheduler (ObjectSpawnScheduleProvider).
+ * Plain value object: maps are in-memory objects, their spawns are never persisted.
+ */
 class ObjectSpawn
 {
-    #[Id]
-    #[Column(type: "guid")]
-    private string $id;
-
-    #[ManyToOne(targetEntity: MapComponent::class, inversedBy: "spawns")]
-    private MapComponent $mapComponent;
-
     public function __construct(
-        #[Column(length: 50)]
         protected string $prototypeId,
-        /** Probability (0-1) */
-        #[Column]
+        /**
+         * Scheduler only (ignored by scouting): max number of objects of this prototype in the map field; the scheduler
+         * does not spawn it while the field already holds that many
+         */
+        protected int    $maxAvailability,
+        /**
+         * Probability (0-1) that a scouting of the map finds this object, e.g. 0.3 = found in 30% of the scoutings;
+         * for the scheduler, probability of spawning it at each tick
+         */
         protected float  $spawnRate,
     )
     {
-        $this->id = Uuid::v7();
-    }
-
-    public function getId(): string
-    {
-        return $this->id;
-    }
-
-    public function getMapComponent(): MapComponent
-    {
-        return $this->mapComponent;
-    }
-
-    public function setMapComponent(MapComponent $mapComponent): void
-    {
-        $this->mapComponent = $mapComponent;
     }
 
     public function getPrototypeId(): string
@@ -54,18 +30,13 @@ class ObjectSpawn
         return $this->prototypeId;
     }
 
-    public function setPrototypeId(string $prototypeId): void
+    public function getMaxAvailability(): int
     {
-        $this->prototypeId = $prototypeId;
+        return $this->maxAvailability;
     }
 
     public function getSpawnRate(): float
     {
         return $this->spawnRate;
-    }
-
-    public function setSpawnRate(float $spawnRate): void
-    {
-        $this->spawnRate = $spawnRate;
     }
 }

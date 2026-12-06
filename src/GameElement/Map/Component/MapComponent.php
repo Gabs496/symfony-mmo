@@ -14,8 +14,10 @@ use PennyPHP\Core\Entity\GameComponent;
 #[ORM\Entity]
 class MapComponent extends GameComponent
 {
-    /** @var Collection<int, ObjectSpawn> */
-    #[ORM\OneToMany(targetEntity: ObjectSpawn::class, mappedBy: 'mapComponent', cascade: ['all'], orphanRemoval: true)]
+    /**
+     * Not persisted: maps are in-memory objects declaring their spawns in the attribute
+     * @var Collection<int, ObjectSpawn>
+     */
     protected Collection $spawns;
 
     public function __construct(
@@ -27,10 +29,6 @@ class MapComponent extends GameComponent
         array $spawns =[],
     )
     {
-
-        foreach ($spawns as $spawn) {
-            $spawn->setMapComponent($this);
-        }
         $this->spawns = new ArrayCollection($spawns);
         parent::__construct();
     }
@@ -48,7 +46,8 @@ class MapComponent extends GameComponent
     /** @return Collection<int, ObjectSpawn> */
     public function getSpawns(): Collection
     {
-        return $this->spawns;
+        // a MapComponent loaded by Doctrine is built without the constructor
+        return $this->spawns ?? $this->spawns = new ArrayCollection();
     }
 
     public function getName(): string
