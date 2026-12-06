@@ -6,9 +6,9 @@ workers:
 #    cmd: [ 'sudo', 'docker' , 'compose', 'up']
 #    watch: ['docker-compose.yml', 'docker-compose.override.yml']
   messenger_consume_async: ~
-  messenger_consume_game_reward:
-    cmd: [ 'symfony', 'console', 'messenger:consume', 'game_reward' ]
+  messenger_consume_normal:
+    cmd: [ 'symfony', 'console', 'messenger:consume', 'normal' ]
     watch: [ 'config', 'src', 'templates', 'vendor' ]
-  messenger_consume_game_activity:
-    cmd: [ 'symfony', 'console', 'messenger:consume', 'game_activity', '--sleep', '0.05' ]
+  messenger_consume_fast:
+    cmd: [ 'symfony', 'console', 'messenger:consume', 'fast', '--sleep', '0.05' ]
     watch: [ 'config', 'src', 'templates', 'vendor' ]
