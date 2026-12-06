@@ -50,7 +50,7 @@ Then:
     git clone git@github.com:Gabs496/symfony-mmo.git
     cd symfony-mmo
     composer install
-    docker-compose up -d
+    docker-compose -f compose.yaml -f compose.dev.yaml -f compose.override.yaml up -d
     bin/console doctrine:database:create
     bin/console doctrine:migrations:migrate
     bin/console doctrine:fixtures:load
