@@ -10,11 +10,9 @@ use App\GameElement\Crafting\Engine\RecipeBook;
 use App\GameElement\Crafting\Exception\IngredientNotAvailableException;
 use App\GameElement\Interaction\Engine\InteractionEngine;
 use App\GameElement\Item\Exception\ItemQuantityNotAvailableException;
-use App\GameElement\Map\Interaction\MapFieldInteractionContext;
 use App\GameElement\Map\Interaction\MapInteractionContext;
 use App\GameElement\Notification\Exception\UserNotificationException;
 use PennyPHP\Core\Engine\GameObjectEngine;
-use PennyPHP\Core\Entity\GameObject;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,26 +28,11 @@ class MapController extends AbstractController
         private readonly PlayerItemEngine $playerItemEngine,
         private readonly RecipeBook $recipeBook,
         private readonly InteractionEngine $interactionEngine,
-        private readonly MapFieldInteractionContext $mapFieldContext,
         private readonly MapInteractionContext $mapContext,
         private readonly GameObjectEngine $gameObjectEngine,
     )
     {
 
-    }
-
-    /** Interactions of a map object for the logged player (loaded lazily by objects rendered in broadcast streams) */
-    #[Route('/object/{id}/interactions', name: 'app_map_object_interactions')]
-    #[IsGranted('ROLE_USER')]
-    public function objectInteractions(GameObject $object): Response
-    {
-        /** @var Player $player */
-        $player = $this->getUser();
-
-        return $this->render('parts/map_object_interactions.html.twig', [
-            'id' => $object->getId(),
-            'interactions' => $this->interactionEngine->getInteractions($object, $player->getGameObject(), $this->mapFieldContext),
-        ]);
     }
 
     #[Route('/', name: 'app_map')]

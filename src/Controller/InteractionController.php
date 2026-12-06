@@ -35,6 +35,33 @@ class InteractionController extends AbstractController
     {
     }
 
+    /**
+     * The interactions currently offered to the logged player on an object in a context, rendered in the turbo-frame
+     * "interactions_<context>_<object>" (templates/interaction/frame.html.twig). Used to load them lazily or each
+     * time a dropdown is opened, so they are always up to date. ?dropdown=1 renders them as dropdown items.
+     */
+    #[Route('/interaction/{context}/{object}', name: 'app_interaction_list', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function list(string $context, string $object, Request $request): Response
+    {
+        /** @var Player $player */
+        $player = $this->getUser();
+
+        try {
+            $interactionContext = $this->interactionEngine->getContext($context);
+            $gameObject = $this->gameObjectEngine->get($object);
+        } catch (InteractionContextNotFoundException|GameObjectNotFound $e) {
+            throw $this->createNotFoundException($e->getMessage(), $e);
+        }
+
+        return $this->render('interaction/frame.html.twig', [
+            'context' => $context,
+            'objectId' => $gameObject->getId(),
+            'interactions' => $this->interactionEngine->getInteractions($gameObject, $player->getGameObject(), $interactionContext),
+            'asDropdown' => $request->query->getBoolean('dropdown'),
+        ]);
+    }
+
     #[Route('/interaction', name: 'app_interaction', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
     #[IsCsrfTokenValid('interaction', tokenKey: '_csrf_token')]

@@ -24,9 +24,9 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
  *
  * - InMapComponent persisted / moved into a field   -> append
  * - InMapComponent removed / moved out of a field   -> remove
- * - any other component change of an object in a field -> update
- * - a component added to / removed from an object in a field -> update + each player reloads its interactions
- *   (interactions depend on which components the object has; a plain value change, like health, does not reload them)
+ * - any other component change of an object in a field, or a component added to / removed from it -> update
+ *
+ * The interactions of an object are not part of its render: each player loads them when it opens their dropdown.
  */
 #[AsEntityListener(event: Events::postPersist, method: 'onInMapPersist', entity: InMapComponent::class)]
 #[AsEntityListener(event: Events::preUpdate, method: 'onInMapUpdate', entity: InMapComponent::class)]
@@ -38,7 +38,7 @@ class GameObjectListener
 {
     private const string FIELD_PLACE = 'field';
 
-    /** @var array<string, array{mapId: string, gameObject: GameObjectInterface, action: string, reloadInteractions: bool}> */
+    /** @var array<string, array{mapId: string, gameObject: GameObjectInterface, action: string}> */
     private array $pending = [];
 
     public function __construct(
@@ -83,7 +83,7 @@ class GameObjectListener
     {
         $inMap = $component->getGameObject()->getComponent(InMapComponent::class);
         if ($inMap instanceof InMapComponent && $inMap->getPlace() === self::FIELD_PLACE) {
-            $this->queue($inMap->getMapId(), $component->getGameObject(), MapObjectStream::UPDATE, true);
+            $this->queue($inMap->getMapId(), $component->getGameObject(), MapObjectStream::UPDATE);
         }
     }
 
@@ -104,29 +104,25 @@ class GameObjectListener
         foreach ($pending as $item) {
             $viewerIds = $this->mapVisibilityEngine->getViewerIds($item['gameObject']);
             if ($viewerIds === null) {
-                $this->streamer->send(new PublicMapObjectStream($item['mapId'], $item['gameObject'], $item['action'], $item['reloadInteractions']));
+                $this->streamer->send(new PublicMapObjectStream($item['mapId'], $item['gameObject'], $item['action']));
                 continue;
             }
             foreach ($viewerIds as $viewerId) {
-                $this->streamer->send(new MapObjectStream($item['mapId'], $item['gameObject'], $item['action'], $item['reloadInteractions'], $viewerId));
+                $this->streamer->send(new MapObjectStream($item['mapId'], $item['gameObject'], $item['action'], $viewerId));
             }
         }
     }
 
-    private function queue(string $mapId, GameObjectInterface $gameObject, string $action, bool $reloadInteractions = false): void
+    private function queue(string $mapId, GameObjectInterface $gameObject, string $action): void
     {
         $key = $mapId . '|' . $gameObject->getId();
 
-        // "update" never overrides an append/remove already queued in the same flush:
-        // an append already renders the latest state (interactions included), and an object being removed must not
-        // be re-rendered. Two updates are merged, keeping the reload of the interactions if any of them asked for it.
+        // "update" never overrides an append/remove already queued in the same flush: an append already renders the
+        // latest state, and an object being removed must not be re-rendered. Two updates are sent once.
         if ($action === MapObjectStream::UPDATE && isset($this->pending[$key])) {
-            if ($this->pending[$key]['action'] === MapObjectStream::UPDATE) {
-                $this->pending[$key]['reloadInteractions'] = $this->pending[$key]['reloadInteractions'] || $reloadInteractions;
-            }
             return;
         }
 
-        $this->pending[$key] = ['mapId' => $mapId, 'gameObject' => $gameObject, 'action' => $action, 'reloadInteractions' => $reloadInteractions];
+        $this->pending[$key] = ['mapId' => $mapId, 'gameObject' => $gameObject, 'action' => $action];
     }
 }

@@ -11,9 +11,8 @@ readonly class PublicMapObjectStream extends MapObjectStream implements PublicSt
         string              $mapId,
         GameObjectInterface $gameObject,
         string              $action,
-        bool                $reloadInteractions = false,
     )
     {
-        parent::__construct($mapId, $gameObject, $action, $reloadInteractions);
+        parent::__construct($mapId, $gameObject, $action);
     }
 }

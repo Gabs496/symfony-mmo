@@ -1,0 +1,11 @@
+{#
+    Interactions of an object in a context for the current viewer (route app_interaction_list), in the turbo-frame
+    "interactions_<context>_<object id>" of the page that loaded it.
+#}
+<turbo-frame id="interactions_{{ context }}_{{ objectId }}">
+    {% if interactions is empty and asDropdown %}
+        <span class="dropdown-item-text text-muted">{{ 'No actions'|trans }}</span>
+    {% else %}
+        {{ component('Interaction', {interactions: interactions, asDropdown: asDropdown}) }}
+    {% endif %}
+</turbo-frame>

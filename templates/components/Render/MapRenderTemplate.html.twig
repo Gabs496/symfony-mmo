@@ -33,7 +33,8 @@
             {% endblock %}
         </div>
         <div class="col-lg-3 ms-auto">
-            {{ include('parts/map_object_interactions.html.twig', {id: this.gameObject.id, interactions: this.interactions}) }}
+            <twig:InteractionsDropdown :object="this.gameObject.id" :context="this.contextName" class="text-end"
+                                       toggleClass="btn btn-primary dropdown-toggle">{{ 'Actions'|trans }}</twig:InteractionsDropdown>
         </div>
     </div>
 </div>

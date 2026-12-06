@@ -1,5 +1,8 @@
-{# Each interaction is a POST to the single interaction route (App\Controller\InteractionController) #}
-<div {{ attributes.defaults({class: this.asDropdown ? 'dropdown-menu border' : ''}) }}>
+{#
+    Each interaction is a POST to the single interaction route (App\Controller\InteractionController).
+    asDropdown: rendered as dropdown items (the .dropdown-menu container belongs to the caller), otherwise as buttons.
+#}
+<div {{ attributes }}>
     {% for interaction in this.interactions %}
         <form method="post" action="{{ path('app_interaction') }}" class="{{ this.asDropdown ? '' : 'd-inline' }}">
             <input type="hidden" name="interaction" value="{{ interaction.id }}">
