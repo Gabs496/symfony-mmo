@@ -6,6 +6,7 @@ namespace App\GameElement\Map\Component\Spawn;
  * An object that can appear in a map, declared in MapComponent(spawns: [...]): found by scouting, or spawned by the
  * optional scheduler (ObjectSpawnScheduleProvider).
  * Plain value object: maps are in-memory objects, their spawns are never persisted.
+ * Element-specific parameters go in $options (e.g. Gathering\Spawn\ResourceSpawnOptions).
  */
 class ObjectSpawn
 {
@@ -21,6 +22,8 @@ class ObjectSpawn
          * for the scheduler, probability of spawning it at each tick
          */
         protected float  $spawnRate,
+        /** @var ObjectSpawnOptionsInterface[] */
+        protected array  $options = [],
     )
     {
     }
@@ -38,5 +41,28 @@ class ObjectSpawn
     public function getSpawnRate(): float
     {
         return $this->spawnRate;
+    }
+
+    /** @return ObjectSpawnOptionsInterface[] */
+    public function getOptions(): array
+    {
+        return $this->options;
+    }
+
+    /**
+     * The options of class $class, if declared
+     * @template T of ObjectSpawnOptionsInterface
+     * @param class-string<T> $class
+     * @return T|null
+     */
+    public function getOption(string $class): ?ObjectSpawnOptionsInterface
+    {
+        foreach ($this->options as $option) {
+            if ($option instanceof $class) {
+                return $option;
+            }
+        }
+
+        return null;
     }
 }

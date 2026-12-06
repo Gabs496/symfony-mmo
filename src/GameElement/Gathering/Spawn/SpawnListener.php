@@ -19,8 +19,8 @@ readonly class SpawnListener
     {
         $object = $event->getObject();
 
-        $spawnParams = $event->getObjectSpawn();
-        if (!$spawnParams instanceof ResourceSpawn) {
+        $spawnOptions = $event->getObjectSpawn()->getOption(ResourceSpawnOptions::class);
+        if (!$spawnOptions instanceof ResourceSpawnOptions) {
             return;
         }
 
@@ -29,7 +29,7 @@ readonly class SpawnListener
         }
 
         try {
-            $resourceQuantity = random_int($spawnParams->getMinSpotAvailability(), $spawnParams->getMaxSpotAvailability());
+            $resourceQuantity = random_int($spawnOptions->getMinSpotAvailability(), $spawnOptions->getMaxSpotAvailability());
         } catch (RandomException) {
             $resourceQuantity = 1;
         }
