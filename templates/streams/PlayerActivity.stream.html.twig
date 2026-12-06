@@ -2,7 +2,9 @@
     <turbo-stream action="update" target="player_current_activity">
         <template>
             <div id="player_current_activity_progressbar">
-                {% include 'parts/activity.html.twig' with {entity: activity, full: true} %}
+                {% if activity.secondsToFinish is not null %}
+                    {{ component('ProgressBar', {duration: activity.secondsToFinish}) }}
+                {% endif %}
             </div>
         </template>
     </turbo-stream>

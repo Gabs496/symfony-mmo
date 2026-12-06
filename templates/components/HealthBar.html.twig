@@ -1,1 +1,1 @@
-{% include 'parts/progressBar.html.twig' with {percentage: this.characterComponent.healthPercentage, bg: 'bg-danger'} %}
+{{ component('ProgressBar', {percentage: this.characterComponent.healthPercentage, bg: 'bg-danger'}) }}

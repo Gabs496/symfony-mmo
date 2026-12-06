@@ -17,7 +17,7 @@
                         <div class="d-flex">
                             <div class="small badge bg-white text-black">{{ this.attachedResourceComponent.availability }}</div>
                             <div class="w-100">
-                                {% include 'parts/progressBar.html.twig' with {percentage: this.attachedResourceComponent.availability/this.attachedResourceComponent.maxAvaliability} %}
+                                {{ component('ProgressBar', {percentage: this.attachedResourceComponent.availability/this.attachedResourceComponent.maxAvaliability}) }}
                             </div>
                         </div>
                     {% endif %}
@@ -25,7 +25,7 @@
                         <div class="d-flex">
                             <div class="small badge bg-white text-black">{{ math_stat_view(this.characterComponent.health) }}</div>
                             <div class="w-100">
-                                {% include 'parts/progressBar.html.twig' with {percentage: this.characterComponent.health/this.characterComponent.maxHealth } %}
+                                {{ component('ProgressBar', {percentage: this.characterComponent.health/this.characterComponent.maxHealth}) }}
                             </div>
                         </div>
                     {% endif %}

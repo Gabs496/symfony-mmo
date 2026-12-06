@@ -1,0 +1,7 @@
+<div {{ attributes.defaults({class: 'progress'}) }}>
+    {% if this.timed %}
+        <div class="progress-bar {{ this.bg }} animate__animated animate__slideInLeft" role="progressbar" aria-valuemin="0" aria-valuemax="100" style="width: 100%; animation-duration: {{ this.animationDuration }}s; animation-timing-function: linear;"></div>
+    {% else %}
+        <div class="progress-bar {{ this.bg }}" role="progressbar" aria-valuenow="{{ this.width|round }}" aria-valuemin="0" aria-valuemax="100" style="width: {{ this.width }}%;"></div>
+    {% endif %}
+</div>
