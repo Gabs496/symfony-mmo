@@ -11,6 +11,8 @@ use PennyPHP\Core\GameObjectInterface;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
+use Symfony\Component\Messenger\Exception\HandlerFailedException;
+use Symfony\Component\Messenger\MessageBusInterface;
 
 readonly class InteractionEngine
 {
@@ -21,6 +23,7 @@ readonly class InteractionEngine
         #[AutowireLocator('interaction.context', defaultIndexMethod: 'getName')]
         private ContainerInterface $contexts,
         private DefaultInteractionResolverInterface $defaultResolver,
+        private MessageBusInterface $messageBus,
     )
     {
     }
@@ -72,6 +75,25 @@ readonly class InteractionEngine
 
         // a resolver can only choose among the offered interactions
         return in_array($default, $interactions, true) ? $default : null;
+    }
+
+    /**
+     * Executes an interaction: the AbstractInteraction instance is dispatched as a Messenger message, handled by the
+     * #[AsMessageHandler] of its class (sync today; routing the class to a transport in messenger.yaml makes it async).
+     * Pass only interactions obtained from find(), findDefault() or getInteractions(): they are bound to
+     * object/viewer/context and they are the ones currently offered, so allowed, to the viewer.
+     *
+     * @throws \Throwable the exception of the handler as it was thrown (e.g. a UserNotificationException), not
+     *                    wrapped in Messenger's HandlerFailedException
+     */
+    public function execute(AbstractInteraction $interaction): void
+    {
+        try {
+            $this->messageBus->dispatch($interaction);
+        } catch (HandlerFailedException $e) {
+            $wrapped = $e->getWrappedExceptions();
+            throw $wrapped[array_key_first($wrapped)] ?? $e;
+        }
     }
 
     /** @throws InteractionContextNotFoundException */

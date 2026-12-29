@@ -15,8 +15,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\Messenger\Exception\HandlerFailedException;
-use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -26,15 +24,14 @@ use Symfony\UX\Turbo\TurboBundle;
  * Single entry point to execute any interaction (see templates/components/Interaction.html.twig).
  *
  * The interaction is never built from the request: the providers are asked again which interactions the player
- * has on that object in that context, and the matching instance (or the default one) is dispatched as a message. So an interaction
- * can be executed only if it is offered, and its data come from the server.
+ * has on that object in that context, and the matching instance (or the default one) is executed by
+ * InteractionEngine::execute(). So an interaction can be executed only if it is offered, and its data come from the server.
  */
 class InteractionController extends AbstractController
 {
     public function __construct(
         private readonly InteractionEngine   $interactionEngine,
         private readonly GameObjectEngine    $gameObjectEngine,
-        private readonly MessageBusInterface $messageBus,
     )
     {
     }
@@ -79,7 +76,7 @@ class InteractionController extends AbstractController
         $interaction = $this->interactionEngine->find($object, $player->getGameObject(), $context, $interactionId)
             ?? throw $this->createAccessDeniedException(sprintf('Interaction "%s" not available on object "%s"', $interactionId, $object->getId()));
 
-        return $this->dispatch($interaction, $request);
+        return $this->run($interaction, $request);
     }
 
     /**
@@ -98,7 +95,7 @@ class InteractionController extends AbstractController
         $interaction = $this->interactionEngine->findDefault($object, $player->getGameObject(), $context)
             ?? throw new UserNotificationException($player->getId(), 'No action available');
 
-        return $this->dispatch($interaction, $request);
+        return $this->run($interaction, $request);
     }
 
     /** @return array{GameObjectInterface, InteractionContextInterface} the object and the context posted */
@@ -114,14 +111,10 @@ class InteractionController extends AbstractController
         }
     }
 
-    private function dispatch(AbstractInteraction $interaction, Request $request): Response
+    /** Executes the interaction (handler exceptions, e.g. UserNotificationException, reach the kernel listeners) */
+    private function run(AbstractInteraction $interaction, Request $request): Response
     {
-        try {
-            $this->messageBus->dispatch($interaction);
-        } catch (HandlerFailedException $e) {
-            // rethrow the handler exception (e.g. UserNotificationException, handled by the notification listener)
-            throw $e->getWrappedExceptions()[array_key_first($e->getWrappedExceptions())] ?? $e;
-        }
+        $this->interactionEngine->execute($interaction);
 
         // The UI is updated by the Mercure streams: a Turbo request needs no content
         if (TurboBundle::STREAM_FORMAT === $request->getPreferredFormat()) {
