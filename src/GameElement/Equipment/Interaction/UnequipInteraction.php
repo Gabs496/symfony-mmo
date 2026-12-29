@@ -8,9 +8,9 @@ class UnequipInteraction extends AbstractInteraction
 {
     public const string ID = 'equipment.unequip';
 
-    public function __construct()
+    public function __construct(?int $defaultPriority = self::PRIORITY_NORMAL)
     {
-        parent::__construct('Unequip');
+        parent::__construct('Unequip', $defaultPriority);
     }
 
     public function getId(): string

@@ -1,4 +1,5 @@
-<div {{ attributes.defaults({class: "bg-dark border-primary rounded my-1"}) }}>
+{# click: default interaction (e.g. gather, fight); right click / long press: the interactions menu #}
+<div {{ attributes.defaults({class: "bg-dark border-primary rounded my-1"}).defaults(interactive(this.gameObject.id, this.contextName, default=true)) }}>
     <div class="row align-items-center">
         <div class="col-auto">
             {% block icon %}
@@ -31,11 +32,6 @@
                     {% endif %}
                 </div>
             {% endblock %}
-        </div>
-        <div class="col-lg-3 ms-auto">
-            <div class="text-end">
-                <button type="button" class="btn btn-primary" {{ interactive(this.gameObject.id, this.contextName) }}>{{ 'Actions'|trans }}</button>
-            </div>
         </div>
     </div>
 </div>

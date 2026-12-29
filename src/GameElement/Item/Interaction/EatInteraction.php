@@ -9,9 +9,9 @@ class EatInteraction extends AbstractInteraction
 {
     public const string ID = 'item.eat';
 
-    public function __construct()
+    public function __construct(?int $defaultPriority = self::PRIORITY_NORMAL)
     {
-        parent::__construct('Eat');
+        parent::__construct('Eat', $defaultPriority);
     }
 
     public function getId(): string

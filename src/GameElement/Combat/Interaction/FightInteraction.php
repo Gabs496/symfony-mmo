@@ -8,9 +8,9 @@ class FightInteraction extends AbstractInteraction
 {
     public const string ID = 'combat.fight';
 
-    public function __construct()
+    public function __construct(?int $defaultPriority = self::PRIORITY_HIGH)
     {
-        parent::__construct('Fight!');
+        parent::__construct('Fight!', $defaultPriority);
     }
 
     public function getId(): string

@@ -9,9 +9,9 @@ class ScoutInteraction extends AbstractInteraction
 {
     public const string ID = 'scouting.scout';
 
-    public function __construct()
+    public function __construct(?int $defaultPriority = self::PRIORITY_HIGH)
     {
-        parent::__construct('Scout');
+        parent::__construct('Scout', $defaultPriority);
     }
 
     public function getId(): string

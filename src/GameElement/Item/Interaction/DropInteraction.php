@@ -8,9 +8,10 @@ class DropInteraction extends AbstractInteraction
 {
     public const string ID = 'item.drop';
 
-    public function __construct()
+    /** never executed as default: it destroys the item */
+    public function __construct(?int $defaultPriority = null)
     {
-        parent::__construct('Drop');
+        parent::__construct('Drop', $defaultPriority);
     }
 
     public function getId(): string

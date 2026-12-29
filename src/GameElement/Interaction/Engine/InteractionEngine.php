@@ -3,6 +3,7 @@
 namespace App\GameElement\Interaction\Engine;
 
 use App\GameElement\Interaction\AbstractInteraction;
+use App\GameElement\Interaction\DefaultInteractionResolverInterface;
 use App\GameElement\Interaction\Exception\InteractionContextNotFoundException;
 use App\GameElement\Interaction\InteractionContextInterface;
 use App\GameElement\Interaction\InteractionProviderInterface;
@@ -19,6 +20,7 @@ readonly class InteractionEngine
         private iterable           $providers,
         #[AutowireLocator('interaction.context', defaultIndexMethod: 'getName')]
         private ContainerInterface $contexts,
+        private DefaultInteractionResolverInterface $defaultResolver,
     )
     {
     }
@@ -53,6 +55,23 @@ readonly class InteractionEngine
         }
 
         return null;
+    }
+
+    /**
+     * The interaction to execute when $viewer activates $object without choosing one (see
+     * DefaultInteractionResolverInterface): null if nothing is offered or nothing must be executed by default.
+     */
+    public function findDefault(GameObjectInterface $object, GameObjectInterface $viewer, InteractionContextInterface $context): ?AbstractInteraction
+    {
+        $interactions = $this->getInteractions($object, $viewer, $context);
+        if ($interactions === []) {
+            return null;
+        }
+
+        $default = $this->defaultResolver->resolve($interactions, $object, $viewer, $context);
+
+        // a resolver can only choose among the offered interactions
+        return in_array($default, $interactions, true) ? $default : null;
     }
 
     /** @throws InteractionContextNotFoundException */

@@ -3,10 +3,14 @@
 namespace App\Controller;
 
 use App\Entity\Data\Player;
+use App\GameElement\Interaction\AbstractInteraction;
 use App\GameElement\Interaction\Engine\InteractionEngine;
 use App\GameElement\Interaction\Exception\InteractionContextNotFoundException;
+use App\GameElement\Interaction\InteractionContextInterface;
+use App\GameElement\Notification\Exception\UserNotificationException;
 use PennyPHP\Core\Engine\GameObjectEngine;
 use PennyPHP\Core\Exception\GameObjectNotFound;
+use PennyPHP\Core\GameObjectInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,7 +26,7 @@ use Symfony\UX\Turbo\TurboBundle;
  * Single entry point to execute any interaction (see templates/components/Interaction.html.twig).
  *
  * The interaction is never built from the request: the providers are asked again which interactions the player
- * has on that object in that context, and the matching instance is dispatched as a message. So an interaction
+ * has on that object in that context, and the matching instance (or the default one) is dispatched as a message. So an interaction
  * can be executed only if it is offered, and its data come from the server.
  */
 class InteractionController extends AbstractController
@@ -69,18 +73,49 @@ class InteractionController extends AbstractController
     {
         /** @var Player $player */
         $player = $this->getUser();
-
-        try {
-            $context = $this->interactionEngine->getContext($request->getPayload()->getString('context'));
-            $object = $this->gameObjectEngine->get($request->getPayload()->getString('object'));
-        } catch (InteractionContextNotFoundException|GameObjectNotFound $e) {
-            throw new BadRequestHttpException($e->getMessage(), $e);
-        }
+        [$object, $context] = $this->getTarget($request);
 
         $interactionId = $request->getPayload()->getString('interaction');
         $interaction = $this->interactionEngine->find($object, $player->getGameObject(), $context, $interactionId)
             ?? throw $this->createAccessDeniedException(sprintf('Interaction "%s" not available on object "%s"', $interactionId, $object->getId()));
 
+        return $this->dispatch($interaction, $request);
+    }
+
+    /**
+     * Executes the default interaction of the player on the object (InteractionEngine::findDefault()), e.g. when the
+     * object is clicked (interactive(..., default=true)): same fields as app_interaction, without "interaction".
+     */
+    #[Route('/interaction/default', name: 'app_interaction_default', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    #[IsCsrfTokenValid('interaction', tokenKey: '_csrf_token')]
+    public function executeDefault(Request $request): Response
+    {
+        /** @var Player $player */
+        $player = $this->getUser();
+        [$object, $context] = $this->getTarget($request);
+
+        $interaction = $this->interactionEngine->findDefault($object, $player->getGameObject(), $context)
+            ?? throw new UserNotificationException($player->getId(), 'No action available');
+
+        return $this->dispatch($interaction, $request);
+    }
+
+    /** @return array{GameObjectInterface, InteractionContextInterface} the object and the context posted */
+    private function getTarget(Request $request): array
+    {
+        try {
+            return [
+                $this->gameObjectEngine->get($request->getPayload()->getString('object')),
+                $this->interactionEngine->getContext($request->getPayload()->getString('context')),
+            ];
+        } catch (InteractionContextNotFoundException|GameObjectNotFound $e) {
+            throw new BadRequestHttpException($e->getMessage(), $e);
+        }
+    }
+
+    private function dispatch(AbstractInteraction $interaction, Request $request): Response
+    {
         try {
             $this->messageBus->dispatch($interaction);
         } catch (HandlerFailedException $e) {

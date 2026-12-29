@@ -56,3 +56,16 @@ $leftBarWidth: 6em;
     color: $gray-400 !important;
   }
 }
+
+// elements made interactive by the Twig function interactive(): the long press opens the interactions menu, so no
+// text selection, callout (iOS) or image drag on them
+[data-interactive-url] {
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+
+  img {
+    -webkit-user-drag: none;
+  }
+}

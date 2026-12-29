@@ -1,0 +1,13 @@
+<div {{ attributes.defaults({class: 'dropdown-menu interactions-menu'}).defaults(
+        stimulus_controller('interactions_menu')
+        |stimulus_action('interactions_menu', 'loaded', 'turbo:frame-load')
+        |stimulus_action('interactions_menu', 'hide', 'submit')
+    ) }}>
+    <turbo-frame id="{{ this.frameId }}" target="_top" {{ stimulus_target('interactions_menu', 'frame') }}></turbo-frame>
+    {# submitted (filled with object/context) by the controller to execute the default interaction of an element #}
+    <form method="post" action="{{ path('app_interaction_default') }}" hidden {{ stimulus_target('interactions_menu', 'defaultForm') }}>
+        <input type="hidden" name="object">
+        <input type="hidden" name="context">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('interaction') }}">
+    </form>
+</div>

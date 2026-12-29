@@ -10,6 +10,11 @@ namespace App\GameElement\Interaction;
  * Providers create it (they may add data in the subclass constructor, e.g. a target slot); the InteractionEngine
  * then binds it to the object, the viewer and the context. It only holds scalar values, so it can be routed to an
  * async transport.
+ *
+ * $defaultPriority: how much it is the natural action on the object, used to choose the default interaction
+ * (DefaultInteractionResolverInterface, the highest wins); null = never executed as default, only from the menu
+ * (e.g. destructive actions like Drop). Each subclass declares its own default value, a provider may pass another
+ * one depending on the object/viewer/context.
  */
 abstract class AbstractInteraction
 {
@@ -17,8 +22,13 @@ abstract class AbstractInteraction
     private ?string $viewerId = null;
     private ?string $contextName = null;
 
+    public const int PRIORITY_LOW = 10;
+    public const int PRIORITY_NORMAL = 50;
+    public const int PRIORITY_HIGH = 100;
+
     public function __construct(
         private readonly string $label,
+        private readonly ?int   $defaultPriority = self::PRIORITY_NORMAL,
     )
     {
     }
@@ -29,6 +39,12 @@ abstract class AbstractInteraction
     public function getLabel(): string
     {
         return $this->label;
+    }
+
+    /** null = never the default interaction */
+    public function getDefaultPriority(): ?int
+    {
+        return $this->defaultPriority;
     }
 
     /** @internal called by InteractionEngine */
