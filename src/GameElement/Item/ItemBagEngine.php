@@ -134,6 +134,26 @@ readonly class ItemBagEngine
         return new ItemExtractedEvent($newGameObject, $maxQuantity);
     }
 
+    /**
+     * Uses up $quantity units of an item in a bag (e.g. eaten): the slot quantity decreases, and the item is removed
+     * (from the bag and the game) when none is left. The bag streams are sent by EventListener\GameObjectListener.
+     * @throws ItemQuantityNotAvailableException the item is not in a bag, or not in that quantity
+     */
+    public function consume(GameObject $item, int $quantity = 1): void
+    {
+        $slot = $item->getComponent(ItemInBagSlotComponent::class);
+        if (!$slot instanceof ItemInBagSlotComponent || $slot->getQuantity() < $quantity) {
+            throw new ItemQuantityNotAvailableException(sprintf('%s quantity (%s) not available', $item->getComponent(RenderComponent::class)?->getName() ?? $item->getId(), $quantity));
+        }
+
+        if ($slot->getQuantity() === $quantity) {
+            $this->entityManager->remove($item);
+        } else {
+            $slot->decreaseBy($quantity);
+        }
+        $this->entityManager->flush();
+    }
+
     public function has(ItemBagComponent $bag, string $type, int $quantity = 1): bool
     {
         return $this->getQuantity($bag, $type) >= $quantity;
