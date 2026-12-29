@@ -26,5 +26,9 @@
     </head>
     <body>
         {% block body %}{% endblock %}
+        {# the single interactions menu of the page, opened by the elements with interactive() attributes #}
+        {% if is_granted('ROLE_USER') %}
+            <twig:InteractionsMenu/>
+        {% endif %}
     </body>
 </html>

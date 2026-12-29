@@ -1,8 +1,8 @@
 {#
     Interactions of an object in a context for the current viewer (route app_interaction_list), in the turbo-frame
-    "interactions_<context>_<object id>" of the page that loaded it.
+    that requested them (frameId), e.g. the one of InteractionsMenu.
 #}
-<turbo-frame id="interactions_{{ context }}_{{ objectId }}">
+<turbo-frame id="{{ frameId }}">
     {% if interactions is empty and asDropdown %}
         <span class="dropdown-item-text text-muted">{{ 'No actions'|trans }}</span>
     {% else %}

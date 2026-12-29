@@ -35,3 +35,24 @@ $leftBarWidth: 6em;
 .activity_panel:has(> .activity_progress) .activity_event_starter {
     display: none;
 }
+
+// The single interactions menu (InteractionsMenu component), a .dropdown-menu child of <body>:
+// - above the sticky/fixed elements of the layout (.sticky-top is 1020) and the modals, like a popover;
+// - its own colors, readable over any background (the body colors have too little contrast).
+.interactions-menu {
+  --bs-dropdown-zindex: #{$zindex-popover};
+  --bs-dropdown-bg: #{$gray-900};
+  --bs-dropdown-color: #{$light};
+  --bs-dropdown-border-color: #{$info};
+  --bs-dropdown-link-color: #{$light};
+  --bs-dropdown-link-hover-color: #{$white};
+  --bs-dropdown-link-hover-bg: #{$info};
+  --bs-dropdown-link-active-color: #{$white};
+  --bs-dropdown-link-active-bg: #{$info};
+  --bs-dropdown-header-color: #{$gray-400};
+  box-shadow: $box-shadow-lg;
+
+  .text-muted {
+    color: $gray-400 !important;
+  }
+}

@@ -37,8 +37,9 @@ class InteractionController extends AbstractController
 
     /**
      * The interactions currently offered to the logged player on an object in a context, rendered in the turbo-frame
-     * "interactions_<context>_<object>" (templates/interaction/frame.html.twig). Used to load them lazily or each
-     * time a dropdown is opened, so they are always up to date. ?dropdown=1 renders them as dropdown items.
+     * that requested them (Turbo-Frame header; "interactions_<context>_<object>" without it), see
+     * templates/interaction/frame.html.twig. Loaded each time the interactions menu (InteractionsMenu) is opened, so
+     * they are always up to date. ?dropdown=1 renders them as dropdown items.
      */
     #[Route('/interaction/{context}/{object}', name: 'app_interaction_list', methods: ['GET'])]
     #[IsGranted('ROLE_USER')]
@@ -55,8 +56,7 @@ class InteractionController extends AbstractController
         }
 
         return $this->render('interaction/frame.html.twig', [
-            'context' => $context,
-            'objectId' => $gameObject->getId(),
+            'frameId' => $request->headers->get('Turbo-Frame') ?: sprintf('interactions_%s_%s', $context, $gameObject->getId()),
             'interactions' => $this->interactionEngine->getInteractions($gameObject, $player->getGameObject(), $interactionContext),
             'asDropdown' => $request->query->getBoolean('dropdown'),
         ]);

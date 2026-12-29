@@ -21,7 +21,7 @@
             {% endif %}
         </div>
     {% endset %}
-    <div class="bg-dark border-primary rounded m-1 dropdown">
+    <div class="bg-dark border-primary rounded m-1">
         <div style="width: 4em; height: 4em;" class="position-relative" title="{{ tooltipInfo|e('html') }}" {{ stimulus_controller('tooltip') }}>
             <img src="{{ asset('images' ~ render.iconPath) }}" alt="{{ render.name }}" class="h-100 w-100"/>
             {% if this.quantity > 1.0 %}

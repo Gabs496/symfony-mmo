@@ -1,5 +1,7 @@
-{# Inside the content of InteractionsDropdown, "this" is the dropdown: the slot is outerScope.this #}
-<twig:InteractionsDropdown id="item-instance-{{ this.item.id }}" class="bg-dark border-primary rounded m-1"
-                           :object="this.item.id" :context="this.contextName">
-    {{ component('Render:ItemRenderTemplate', {item: outerScope.this.item, render: outerScope.this.render, quantity: outerScope.this.slotComponent.quantity}) }}
-</twig:InteractionsDropdown>
+{# a click on the item opens the interactions menu (interactive()); the id is the target of the ItemBagStream #}
+{{ component('Render:ItemRenderTemplate', {
+    item: this.item,
+    render: this.render,
+    quantity: this.slotComponent.quantity,
+    id: 'item-instance-' ~ this.item.id,
+}|merge(interactive(this.item.id, this.contextName))) }}
